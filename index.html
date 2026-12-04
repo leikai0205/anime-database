@@ -314,6 +314,19 @@ footer {
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbxy2UsqPpZeRkLeTnK8rCvVHr-1yg0mk3MxlhsOFly3XoG3gmAHcVzxl88DaUoRKHuGjA/exec';
 
+/* 圖片接近可視範圍時才開始下載 */
+const animeImageObserver = 'IntersectionObserver' in window
+  ? new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const image = entry.target;
+        image.src = image.dataset.src;
+        image.removeAttribute('data-src');
+        animeImageObserver.unobserve(image);
+      });
+    }, { rootMargin: '120px 0px', threshold: 0.01 })
+  : null;
+
 function callAnimeApi(params) {
   return new Promise((resolve, reject) => {
     const callbackName = 'animeArchiveCallback_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
@@ -387,15 +400,22 @@ function renderAnimeCards(id, items) {
     if (imageUrl) {
       const image = document.createElement('img');
       image.className = 'anime-poster-img';
-      image.src = imageUrl;
+      image.dataset.src = imageUrl;
       image.alt = anime['中文名稱'] || anime['日文名稱'] || '動漫封面';
       image.loading = 'lazy';
+      image.decoding = 'async';
       image.referrerPolicy = 'no-referrer';
       image.onerror = () => {
         image.remove();
         poster.classList.add('no-image');
       };
       poster.appendChild(image);
+      if (animeImageObserver) {
+        animeImageObserver.observe(image);
+      } else {
+        image.src = image.dataset.src;
+        image.removeAttribute('data-src');
+      }
     } else {
       poster.classList.add('no-image');
     }
