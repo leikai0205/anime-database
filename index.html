@@ -452,45 +452,25 @@ async function loadHomepageAnime() {
   const currentSeason = getQuarterCode(new Date());
   const nextSeason = getNextQuarterCode();
 
-  // 三個區塊分開載入，任何一區都不必等待其他區完成
-  const currentTask = callAnimeApi({
-    action:'anime', season:currentSeason, page:1, limit:100
-  }).then(result => {
-    if (result.success) renderAnimeCards('currentAnimeGrid', result.data.slice(0, 12));
-    else showGridMessage('currentAnimeGrid', '當季資料讀取失敗。');
-  }).catch(error => {
+  try {
+    // 首頁改成一次 API 請求，避免同時讀取四次試算表
+    const result = await callAnimeApi({
+      action: 'homepage',
+      currentSeason,
+      nextSeason
+    });
+
+    if (!result.success) throw new Error(result.message || '首頁資料讀取失敗');
+
+    renderAnimeCards('currentAnimeGrid', (result.current || []).slice(0, 12));
+    renderAnimeCards('nextAnimeGrid', (result.next || []).slice(0, 12));
+    renderAnimeCards('recentAnimeGrid', (result.recent || []).slice(0, 12));
+  } catch (error) {
     showGridMessage('currentAnimeGrid', '當季資料載入失敗，請稍後重新整理。');
-    console.error('當季新番載入失敗：', error);
-  });
-
-  const nextTask = callAnimeApi({
-    action:'anime', season:nextSeason, page:1, limit:100
-  }).then(result => {
-    if (result.success) renderAnimeCards('nextAnimeGrid', result.data.slice(0, 12));
-    else showGridMessage('nextAnimeGrid', '下一季資料讀取失敗。');
-  }).catch(error => {
     showGridMessage('nextAnimeGrid', '下一季資料載入失敗，請稍後重新整理。');
-    console.error('下一季新番載入失敗：', error);
-  });
-
-  const recentTask = Promise.all([
-    callAnimeApi({action:'anime', page:40, limit:100}),
-    callAnimeApi({action:'anime', page:41, limit:100})
-  ]).then(([recent40, recent41]) => {
-    if (recent40.success && recent41.success) {
-      const recent = [...recent40.data, ...recent41.data]
-        .sort((a, b) => parseUpdatedTime(b['最後更新時間']) - parseUpdatedTime(a['最後更新時間']))
-        .slice(0, 12);
-      renderAnimeCards('recentAnimeGrid', recent);
-    } else {
-      showGridMessage('recentAnimeGrid', '最近新增資料讀取失敗。');
-    }
-  }).catch(error => {
     showGridMessage('recentAnimeGrid', '最近新增資料載入失敗，請稍後重新整理。');
-    console.error('最近新增載入失敗：', error);
-  });
-
-  await Promise.allSettled([currentTask, nextTask, recentTask]);
+    console.error('首頁動漫資料載入失敗：', error);
+  }
 }
 
 const yearGrid = document.getElementById('yearGrid');
