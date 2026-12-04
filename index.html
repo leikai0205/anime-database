@@ -138,7 +138,13 @@ main {max-width:1400px;margin:auto;padding:38px 5% 70px}
   grid-template-columns:repeat(6,minmax(0,1fr));
   gap:17px;
 }
-.anime-card {min-width:0;cursor:pointer}
+
+.anime-card {min-width:0;cursor:default}
+.anime-poster-img {width:100%;height:100%;object-fit:cover;display:block;position:absolute;inset:0}
+.poster.no-image::after {content:"✦";font-size:35px;color:#a78bfa;opacity:.7}
+.poster .poster-shade {position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(5,8,20,.48));pointer-events:none}
+.grid-message {grid-column:1/-1}
+
 .poster {
   aspect-ratio:3/4;
   border-radius:12px;
@@ -266,7 +272,7 @@ footer {
       </div>
       <a class="more" href="seasons.html">查看全部 →</a>
     </div>
-    <div class="empty">連接動漫資料後，這裡會顯示當季作品。</div>
+    <div class="anime-grid" id="currentAnimeGrid"><div class="empty grid-message">正在載入當季作品...</div></div>
   </section>
 
   <section class="section" id="next">
@@ -277,7 +283,7 @@ footer {
       </div>
       <a class="more" href="#">查看全部 →</a>
     </div>
-    <div class="empty">下一季作品資料將會自動整理在這裡。</div>
+    <div class="anime-grid" id="nextAnimeGrid"><div class="empty grid-message">正在載入下一季作品...</div></div>
   </section>
 
   <section class="section">
@@ -288,7 +294,7 @@ footer {
       </div>
       <a class="more" href="#">瀏覽資料庫 →</a>
     </div>
-    <div class="empty">尚未載入動漫資料。</div>
+    <div class="anime-grid" id="recentAnimeGrid"><div class="empty grid-message">正在載入最近更新...</div></div>
   </section>
 
   <section class="section" id="years">
@@ -306,11 +312,161 @@ footer {
 <footer>ANIME ARCHIVE · YOUR PERSONAL ANIME DATABASE</footer>
 
 <script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbxy2UsqPpZeRkLeTnK8rCvVHr-1yg0mk3MxlhsOFly3XoG3gmAHcVzxl88DaUoRKHuGjA/exec';
+
+function callAnimeApi(params) {
+  return new Promise((resolve, reject) => {
+    const callbackName = 'animeArchiveCallback_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+    const query = new URLSearchParams({...params, callback: callbackName});
+    const script = document.createElement('script');
+    let finished = false;
+
+    const cleanup = () => {
+      if (finished) return;
+      finished = true;
+      delete window[callbackName];
+      script.remove();
+    };
+
+    window[callbackName] = data => {
+      cleanup();
+      resolve(data);
+    };
+
+    script.onerror = () => {
+      cleanup();
+      reject(new Error('無法連接動漫資料 API'));
+    };
+
+    script.src = API_URL + '?' + query.toString();
+    document.head.appendChild(script);
+    setTimeout(() => {
+      if (!finished) {
+        cleanup();
+        reject(new Error('讀取資料逾時'));
+      }
+    }, 20000);
+  });
+}
+
+function getQuarterCode(date) {
+  const month = Math.floor(date.getMonth() / 3) * 3 + 1;
+  return String(date.getFullYear()) + String(month).padStart(2, '0');
+}
+
+function getNextQuarterCode() {
+  const now = new Date();
+  const month = Math.floor(now.getMonth() / 3) * 3 + 4;
+  const next = new Date(now.getFullYear(), month - 1, 1);
+  return getQuarterCode(next);
+}
+
+function showGridMessage(id, message) {
+  const grid = document.getElementById(id);
+  if (grid) grid.innerHTML = '<div class="empty grid-message">' + message + '</div>';
+}
+
+function renderAnimeCards(id, items) {
+  const grid = document.getElementById(id);
+  if (!grid) return;
+  grid.replaceChildren();
+
+  if (!items || !items.length) {
+    showGridMessage(id, '目前沒有符合條件的作品資料。');
+    return;
+  }
+
+  items.forEach(anime => {
+    const card = document.createElement('article');
+    card.className = 'anime-card';
+
+    const poster = document.createElement('div');
+    poster.className = 'poster';
+
+    const imageUrl = String(anime['圖片網址'] || '').trim();
+    if (imageUrl) {
+      const image = document.createElement('img');
+      image.className = 'anime-poster-img';
+      image.src = imageUrl;
+      image.alt = anime['中文名稱'] || anime['日文名稱'] || '動漫封面';
+      image.loading = 'lazy';
+      image.referrerPolicy = 'no-referrer';
+      image.onerror = () => {
+        image.remove();
+        poster.classList.add('no-image');
+      };
+      poster.appendChild(image);
+    } else {
+      poster.classList.add('no-image');
+    }
+
+    const shade = document.createElement('div');
+    shade.className = 'poster-shade';
+    poster.appendChild(shade);
+
+    const name = document.createElement('div');
+    name.className = 'anime-name';
+    name.textContent = anime['中文名稱'] || anime['日文名稱'] || '未命名作品';
+
+    const meta = document.createElement('div');
+    meta.className = 'anime-meta';
+    const year = anime['所屬年份'] || (anime['首播日期'] || '').slice(0, 4);
+    const type = anime['動畫類型'] || anime['播出狀態'] || '';
+    meta.textContent = [year, type].filter(Boolean).join(' · ') || '動畫作品';
+
+    card.append(poster, name, meta);
+    grid.appendChild(card);
+  });
+}
+
+function parseUpdatedTime(value) {
+  const match = String(value || '').match(/(\\d{4})\\/(\\d{1,2})\\/(\\d{1,2})\\s*(上午|下午)?\\s*(\\d{1,2}):(\\d{2}):(\\d{2})/);
+  if (!match) return 0;
+  let hour = Number(match[5]);
+  if (match[4] === '下午' && hour < 12) hour += 12;
+  if (match[4] === '上午' && hour === 12) hour = 0;
+  return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), hour, Number(match[6]), Number(match[7])).getTime();
+}
+
+async function loadHomepageAnime() {
+  const currentSeason = getQuarterCode(new Date());
+  const nextSeason = getNextQuarterCode();
+
+  try {
+    const [current, next, recent40, recent41] = await Promise.all([
+      callAnimeApi({action:'anime', season:currentSeason, page:1, limit:100}),
+      callAnimeApi({action:'anime', season:nextSeason, page:1, limit:100}),
+      callAnimeApi({action:'anime', page:40, limit:100}),
+      callAnimeApi({action:'anime', page:41, limit:100})
+    ]);
+
+    if (current.success) renderAnimeCards('currentAnimeGrid', current.data.slice(0, 12));
+    else showGridMessage('currentAnimeGrid', '當季資料讀取失敗。');
+
+    if (next.success) renderAnimeCards('nextAnimeGrid', next.data.slice(0, 12));
+    else showGridMessage('nextAnimeGrid', '下一季資料讀取失敗。');
+
+    if (recent40.success && recent41.success) {
+      const recent = [...recent40.data, ...recent41.data]
+        .sort((a, b) => parseUpdatedTime(b['最後更新時間']) - parseUpdatedTime(a['最後更新時間']))
+        .slice(0, 12);
+      renderAnimeCards('recentAnimeGrid', recent);
+    } else {
+      showGridMessage('recentAnimeGrid', '最近新增資料讀取失敗。');
+    }
+  } catch (error) {
+    showGridMessage('currentAnimeGrid', '動漫資料載入失敗，請稍後重新整理。');
+    showGridMessage('nextAnimeGrid', '動漫資料載入失敗，請稍後重新整理。');
+    showGridMessage('recentAnimeGrid', '動漫資料載入失敗，請稍後重新整理。');
+    console.error(error);
+  }
+}
+
 const yearGrid = document.getElementById('yearGrid');
 for (let year = 2026; year >= 1968; year--) {
   const item = document.createElement('a');
   item.className = 'year';
-  item.href = '#';
+  item.href = 'database.html?year=' + year;
   item.textContent = year;
   yearGrid.appendChild(item);
 }
@@ -327,15 +483,17 @@ document.querySelectorAll('.day').forEach(day => {
     day.classList.add('active');
     document.getElementById('weeklyContent').textContent =
       '星期' + ['日','一','二','三','四','五','六'][Number(day.dataset.day)] +
-      '的更新資料，待連接 Google 試算表後顯示。';
+      '的更新資料，下一步接上每週更新清單。';
   });
 });
 
 document.getElementById('searchInput').addEventListener('keydown', event => {
   if (event.key === 'Enter' && event.target.value.trim()) {
-    alert('搜尋功能將在連接動漫資料庫後啟用。');
+    location.href = 'database.html?q=' + encodeURIComponent(event.target.value.trim());
   }
 });
+
+loadHomepageAnime();
 </script>
 </body>
 </html>
