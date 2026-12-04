@@ -178,6 +178,11 @@ main {max-width:1400px;margin:auto;padding:38px 5% 70px}
   transition:.2s;
 }
 .year:hover {border-color:var(--purple);color:white;background:var(--panel2)}
+.year-grid.collapsed {max-height:164px;overflow:hidden;position:relative}
+.year-grid.collapsed::after {content:"";position:absolute;left:0;right:0;bottom:0;height:38px;background:linear-gradient(transparent,var(--bg));pointer-events:none}
+.year-toggle {display:block;margin:15px auto 0;padding:10px 22px;border:1px solid rgba(167,139,250,.35);border-radius:25px;background:#151c31;color:#c4b5fd;font:inherit;font-size:12px;cursor:pointer;transition:.2s}
+.year-toggle:hover {border-color:var(--purple);color:white;box-shadow:0 0 18px rgba(167,139,250,.16)}
+.year-grid:not(.collapsed) + .year-toggle {margin-top:15px}
 footer {
   border-top:1px solid var(--line);
   text-align:center;
@@ -293,7 +298,8 @@ footer {
         <div class="section-sub">EXPLORE BY YEAR</div>
       </div>
     </div>
-    <div class="year-grid" id="yearGrid"></div>
+    <div class="year-grid collapsed" id="yearGrid"></div>
+    <button class="year-toggle" id="yearToggle" type="button" aria-expanded="false">展開全部年份 ↓</button>
   </section>
 </main>
 
@@ -308,6 +314,12 @@ for (let year = 2026; year >= 1968; year--) {
   item.textContent = year;
   yearGrid.appendChild(item);
 }
+const yearToggle = document.getElementById('yearToggle');
+yearToggle.addEventListener('click', () => {
+  const expanded = yearGrid.classList.toggle('collapsed') === false;
+  yearToggle.textContent = expanded ? '收合年份 ↑' : '展開全部年份 ↓';
+  yearToggle.setAttribute('aria-expanded', String(expanded));
+});
 
 document.querySelectorAll('.day').forEach(day => {
   day.addEventListener('click', () => {
