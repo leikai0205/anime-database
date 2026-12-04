@@ -1,0 +1,329 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANIME ARCHIVE｜動漫資料庫</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#080b16;
+  --panel:#101629;
+  --panel2:#151d34;
+  --line:rgba(142,160,255,.13);
+  --text:#edf0ff;
+  --muted:#8993b2;
+  --purple:#a78bfa;
+  --blue:#60a5fa;
+  --pink:#f472b6;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:radial-gradient(ellipse at 50% -20%,#20234b 0%,var(--bg) 55%);
+  color:var(--text);
+  font-family:'Noto Sans TC',sans-serif;
+}
+a {color:inherit;text-decoration:none}
+header {
+  height:72px;
+  border-bottom:1px solid var(--line);
+  background:rgba(8,11,22,.86);
+  backdrop-filter:blur(18px);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 5%;
+  position:sticky;
+  top:0;
+  z-index:10;
+}
+.logo {
+  font-size:21px;
+  font-weight:800;
+  letter-spacing:2px;
+  background:linear-gradient(90deg,#c4b5fd,#60a5fa,#f9a8d4);
+  -webkit-background-clip:text;
+  color:transparent;
+}
+nav {display:flex;gap:27px;color:#aab3d0;font-size:13px}
+nav a:hover {color:white}
+.search {
+  background:#151c31;
+  border:1px solid var(--line);
+  border-radius:30px;
+  padding:10px 15px;
+  color:white;
+  width:190px;
+  outline:none;
+}
+.search:focus {border-color:var(--purple)}
+main {max-width:1400px;margin:auto;padding:38px 5% 70px}
+.hero {
+  min-height:260px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:30px;
+  padding:42px 48px;
+  border:1px solid rgba(167,139,250,.22);
+  border-radius:22px;
+  background:
+    radial-gradient(circle at 80% 20%,rgba(96,165,250,.2),transparent 35%),
+    radial-gradient(circle at 95% 90%,rgba(244,114,182,.13),transparent 35%),
+    linear-gradient(120deg,#171a38,#11172b 70%);
+  box-shadow:0 15px 60px rgba(0,0,0,.22);
+  overflow:hidden;
+}
+.hero-tag {
+  color:#c4b5fd;
+  font-size:11px;
+  letter-spacing:3px;
+  font-weight:700;
+}
+.hero h1 {font-size:clamp(30px,4vw,48px);margin:13px 0 10px;line-height:1.25}
+.hero p {color:#a4acc8;font-size:14px;margin:0}
+.hero-art {
+  width:190px;height:190px;flex-shrink:0;
+  border-radius:50%;
+  display:grid;place-items:center;
+  font-size:92px;
+  background:radial-gradient(circle,rgba(167,139,250,.24),rgba(96,165,250,.05) 65%,transparent 70%);
+  filter:drop-shadow(0 0 30px rgba(167,139,250,.3));
+}
+.section {margin-top:48px}
+.section-head {
+  display:flex;align-items:end;justify-content:space-between;
+  margin-bottom:19px;gap:12px;
+}
+.section-title {font-size:21px;font-weight:700}
+.section-sub {font-size:11px;color:var(--muted);letter-spacing:1px;margin-top:4px}
+.more {font-size:12px;color:#a5b4fc}
+.week {
+  display:grid;
+  grid-template-columns:repeat(7,minmax(0,1fr));
+  gap:10px;
+}
+.day {
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:13px;
+  padding:15px 8px;
+  text-align:center;
+  color:#aab3d0;
+  font-size:12px;
+  cursor:pointer;
+  transition:.2s;
+}
+.day strong {display:block;font-size:17px;color:white;margin-top:5px}
+.day.active,.day:hover {
+  border-color:#9b8afb;
+  background:linear-gradient(145deg,#29264f,#17213b);
+  box-shadow:0 0 18px rgba(167,139,250,.12);
+}
+.empty {
+  border:1px dashed rgba(142,160,255,.2);
+  background:rgba(16,22,41,.55);
+  border-radius:14px;
+  padding:25px;
+  text-align:center;
+  color:#7883a4;
+  font-size:13px;
+}
+.anime-grid {
+  display:grid;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  gap:17px;
+}
+.anime-card {min-width:0;cursor:pointer}
+.poster {
+  aspect-ratio:3/4;
+  border-radius:12px;
+  border:1px solid rgba(167,139,250,.16);
+  background:linear-gradient(145deg,#1c2441,#17162f 55%,#282044);
+  display:grid;place-items:center;
+  overflow:hidden;
+  position:relative;
+  transition:.25s;
+}
+.poster::before {
+  content:"";
+  position:absolute;inset:0;
+  background:linear-gradient(135deg,transparent 35%,rgba(167,139,250,.1));
+}
+.poster span {font-size:35px;opacity:.65}
+.anime-card:hover .poster {
+  transform:translateY(-5px);
+  border-color:#a78bfa;
+  box-shadow:0 8px 28px rgba(139,92,246,.2);
+}
+.anime-name {font-size:13px;font-weight:600;margin-top:10px;line-height:1.5}
+.anime-meta {font-size:11px;color:var(--muted);margin-top:4px}
+.year-grid {
+  display:grid;
+  grid-template-columns:repeat(6,1fr);
+  gap:10px;
+}
+.year {
+  padding:17px 10px;
+  text-align:center;
+  border-radius:11px;
+  border:1px solid var(--line);
+  background:var(--panel);
+  color:#c3c9e2;
+  font-size:14px;
+  transition:.2s;
+}
+.year:hover {border-color:var(--purple);color:white;background:var(--panel2)}
+footer {
+  border-top:1px solid var(--line);
+  text-align:center;
+  color:#697493;
+  font-size:11px;
+  padding:25px;
+}
+@media(max-width:900px) {
+  nav {gap:14px}
+  .anime-grid {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .year-grid {grid-template-columns:repeat(4,1fr)}
+}
+@media(max-width:600px) {
+  header {height:auto;min-height:65px;padding:13px 5%;flex-wrap:wrap;gap:12px}
+  .logo {font-size:18px}
+  nav {order:3;width:100%;overflow-x:auto;padding:5px 0;gap:22px;white-space:nowrap}
+  .search {width:145px;font-size:12px}
+  main {padding-top:22px}
+  .hero {min-height:190px;padding:26px 22px}
+  .hero-art {width:90px;height:90px;font-size:55px}
+  .hero h1 {font-size:27px}
+  .hero p {font-size:12px;line-height:1.7}
+  .section {margin-top:36px}
+  .section-title {font-size:18px}
+  .week {display:flex;overflow-x:auto;padding-bottom:7px}
+  .day {min-width:65px}
+  .anime-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .anime-name {font-size:12px}
+  .year-grid {grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="#">ANIME ARCHIVE</a>
+  <nav>
+    <a href="#">首頁</a>
+    <a href="#weekly">每週更新</a>
+    <a href="#season">當季新番</a>
+    <a href="#next">下一季</a>
+    <a href="#years">年份索引</a>
+  </nav>
+  <input class="search" id="searchInput" placeholder="搜尋動漫作品..." />
+</header>
+
+<main>
+  <section class="hero">
+    <div>
+      <div class="hero-tag">YOUR PERSONAL ANIME DATABASE</div>
+      <h1>探索每一部<br>值得收藏的動畫。</h1>
+      <p>從經典作品到最新番劇，建立屬於自己的動漫資料庫。</p>
+    </div>
+    <div class="hero-art">✦</div>
+  </section>
+
+  <section class="section" id="weekly">
+    <div class="section-head">
+      <div>
+        <div class="section-title">本週動漫更新</div>
+        <div class="section-sub">WEEKLY SCHEDULE</div>
+      </div>
+      <a class="more" href="#">完整更新表 →</a>
+    </div>
+    <div class="week" id="weekDays">
+      <div class="day active" data-day="1">星期一<strong>MON</strong></div>
+      <div class="day" data-day="2">星期二<strong>TUE</strong></div>
+      <div class="day" data-day="3">星期三<strong>WED</strong></div>
+      <div class="day" data-day="4">星期四<strong>THU</strong></div>
+      <div class="day" data-day="5">星期五<strong>FRI</strong></div>
+      <div class="day" data-day="6">星期六<strong>SAT</strong></div>
+      <div class="day" data-day="0">星期日<strong>SUN</strong></div>
+    </div>
+    <div class="empty" id="weeklyContent" style="margin-top:13px">目前尚未連接每週更新資料。</div>
+  </section>
+
+  <section class="section" id="season">
+    <div class="section-head">
+      <div>
+        <div class="section-title">當季新番</div>
+        <div class="section-sub">CURRENT SEASON</div>
+      </div>
+      <a class="more" href="#">查看全部 →</a>
+    </div>
+    <div class="empty">連接動漫資料後，這裡會顯示當季作品。</div>
+  </section>
+
+  <section class="section" id="next">
+    <div class="section-head">
+      <div>
+        <div class="section-title">下一季新番</div>
+        <div class="section-sub">UPCOMING ANIME</div>
+      </div>
+      <a class="more" href="#">查看全部 →</a>
+    </div>
+    <div class="empty">下一季作品資料將會自動整理在這裡。</div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <div>
+        <div class="section-title">最近新增</div>
+        <div class="section-sub">RECENTLY ADDED</div>
+      </div>
+      <a class="more" href="#">瀏覽資料庫 →</a>
+    </div>
+    <div class="empty">尚未載入動漫資料。</div>
+  </section>
+
+  <section class="section" id="years">
+    <div class="section-head">
+      <div>
+        <div class="section-title">年份索引</div>
+        <div class="section-sub">EXPLORE BY YEAR</div>
+      </div>
+    </div>
+    <div class="year-grid" id="yearGrid"></div>
+  </section>
+</main>
+
+<footer>ANIME ARCHIVE · YOUR PERSONAL ANIME DATABASE</footer>
+
+<script>
+const yearGrid = document.getElementById('yearGrid');
+for (let year = 2026; year >= 1968; year--) {
+  const item = document.createElement('a');
+  item.className = 'year';
+  item.href = '#';
+  item.textContent = year;
+  yearGrid.appendChild(item);
+}
+
+document.querySelectorAll('.day').forEach(day => {
+  day.addEventListener('click', () => {
+    document.querySelectorAll('.day').forEach(item => item.classList.remove('active'));
+    day.classList.add('active');
+    document.getElementById('weeklyContent').textContent =
+      '星期' + ['日','一','二','三','四','五','六'][Number(day.dataset.day)] +
+      '的更新資料，待連接 Google 試算表後顯示。';
+  });
+});
+
+document.getElementById('searchInput').addEventListener('keydown', event => {
+  if (event.key === 'Enter' && event.target.value.trim()) {
+    alert('搜尋功能將在連接動漫資料庫後啟用。');
+  }
+});
+</script>
+</body>
+</html>
