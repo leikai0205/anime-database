@@ -552,7 +552,7 @@ async function loadHomepageWeekly() {
     if (!homeResponse.ok) throw new Error('首頁資料讀取失敗');
     const home = await homeResponse.json();
     const season = String(home.currentSeason || '');
-    if (!/^\\d{6}$/.test(season)) throw new Error('當季代碼不正確');
+    if (!/^\d{6}$/.test(season)) throw new Error('當季代碼不正確');
 
     const scheduleResponse = await fetch('data/weekly/' + season + '.json', {cache:'no-store'});
     if (!scheduleResponse.ok) throw new Error('每週更新資料讀取失敗');
