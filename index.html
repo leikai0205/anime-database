@@ -140,27 +140,7 @@ main {max-width:1400px;margin:auto;padding:38px 5% 70px}
 .anime-meta-time,.anime-meta-detail {display:inline-flex;align-items:center;width:max-content;max-width:100%;padding:5px 9px;border-radius:9px;font-size:11px;font-weight:700;line-height:1.4;white-space:nowrap}
 .anime-meta-time {background:#1d4ed8;border:1px solid #60a5fa;color:#fff}
 .anime-meta-detail {background:#9f1239;border:1px solid #fb7185;color:#fff1f2}
-.year-grid {
-  display:grid;
-  grid-template-columns:repeat(6,1fr);
-  gap:10px;
-}
-.year {
-  padding:17px 10px;
-  text-align:center;
-  border-radius:11px;
-  border:1px solid var(--line);
-  background:var(--panel);
-  color:#c3c9e2;
-  font-size:14px;
-  transition:.2s;
-}
-.year:hover {border-color:var(--purple);color:white;background:var(--panel2)}
-.year-grid.collapsed {max-height:164px;overflow:hidden;position:relative}
-.year-grid.collapsed::after {content:"";position:absolute;left:0;right:0;bottom:0;height:38px;background:linear-gradient(transparent,var(--bg));pointer-events:none}
-.year-toggle {display:block;margin:15px auto 0;padding:10px 22px;border:1px solid rgba(167,139,250,.35);border-radius:25px;background:#151c31;color:#c4b5fd;font:inherit;font-size:12px;cursor:pointer;transition:.2s}
-.year-toggle:hover {border-color:var(--purple);color:white;box-shadow:0 0 18px rgba(167,139,250,.16)}
-.year-grid:not(.collapsed) + .year-toggle {margin-top:15px}
+
 footer {
   border-top:1px solid var(--line);
   text-align:center;
@@ -170,7 +150,6 @@ footer {
 }
 @media(max-width:900px) {
   .anime-grid {grid-template-columns:repeat(4,minmax(0,1fr))}
-  .year-grid {grid-template-columns:repeat(4,1fr)}
 }
 @media(max-width:600px) {
   main {padding-top:22px}
@@ -185,7 +164,6 @@ footer {
   .day strong {font-size:9px;margin-left:2px}
   .anime-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
   .anime-name {font-size:12px}
-  .year-grid {grid-template-columns:repeat(3,1fr)}
 }
 </style>
 <link rel="stylesheet" href="pages.css?v=20261205-5">
@@ -266,16 +244,6 @@ footer {
     <div class="anime-grid" id="recentAnimeGrid"><div class="empty grid-message">正在載入最近更新...</div></div>
   </section>
 
-  <section class="section" id="years">
-    <div class="section-head">
-      <div>
-        <div class="section-title">年份索引</div>
-        <div class="section-sub">EXPLORE BY YEAR</div>
-      </div>
-    </div>
-    <div class="year-grid collapsed" id="yearGrid"></div>
-    <button class="year-toggle" id="yearToggle" type="button" aria-expanded="false">展開全部年份 ↓</button>
-  </section>
 </main>
 
 <footer>ANIME ARCHIVE · YOUR PERSONAL ANIME DATABASE</footer>
@@ -439,21 +407,6 @@ async function loadHomepageAnime() {
     console.error('首頁 JSON 載入失敗：', error);
   }
 }
-
-const yearGrid = document.getElementById('yearGrid');
-for (let year = 2026; year >= 1968; year--) {
-  const item = document.createElement('a');
-  item.className = 'year';
-  item.href = '#';
-  item.textContent = year;
-  yearGrid.appendChild(item);
-}
-const yearToggle = document.getElementById('yearToggle');
-yearToggle.addEventListener('click', () => {
-  const expanded = yearGrid.classList.toggle('collapsed') === false;
-  yearToggle.textContent = expanded ? '收合年份 ↑' : '展開全部年份 ↓';
-  yearToggle.setAttribute('aria-expanded', String(expanded));
-});
 
 let homepageWeeklyRows = [];
 const weekNames = { '星期一':1, '星期二':2, '星期三':3, '星期四':4, '星期五':5, '星期六':6, '星期日':0 };
