@@ -1,1 +1,153 @@
-<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>作品詳細頁｜ANIME ARCHIVE</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="pages.css"></head><body><header><a class="logo" href="index.html">ANIME ARCHIVE</a><nav><a href="index.html">首頁</a><a href="database.html">動漫資料庫</a><a href="seasons.html">季度新番</a><a href="seasons.html#years">年份索引</a><a href="watchlist.html">我的追番</a></nav></header><main class="wrap"><div class="eyebrow">ANIME DETAILS</div><h1 class="page-title">作品詳細頁範本</h1><p class="lead">每一部動畫都會有自己的介紹頁，並整理基本資料、故事簡介與系列關聯。</p><div class="detail-layout"><div class="poster">✦</div><div><h2 style="font-size:27px;margin:0 0 8px">作品名稱（待載入）</h2><div class="muted">日文原名 · 英文名稱</div><div class="info-list"><div class="info"><small>作品類型</small>待載入</div><div class="info"><small>首播日期</small>待載入</div><div class="info"><small>製作公司</small>待載入</div><div class="info"><small>播出狀態</small>待載入</div></div><div class="chips"><span class="chip">作品標籤</span><span class="chip">作品分類</span></div><button class="chip active" type="button">＋ 加入我的追番</button></div></div><section class="panel" style="margin-top:30px"><h2 class="section-title">故事簡介</h2><p class="lead">作品簡介將會顯示在這裡。</p></section><section class="panel" style="margin-top:18px"><h2 class="section-title">系列作品</h2><div class="empty">若此作品有前傳、續作或不同季度，會在這裡整理關聯。</div></section></main><footer>ANIME ARCHIVE · YOUR PERSONAL ANIME DATABASE</footer></body></html>
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>作品詳細頁｜ANIME ARCHIVE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="pages.css">
+<style>
+.detail-layout{align-items:start}
+.detail-poster{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:15px;border:1px solid var(--line);background:linear-gradient(145deg,#25264b,#12192d,#322044)}
+.detail-title{font-size:clamp(23px,3vw,32px);line-height:1.4;margin:0 0 8px}
+.detail-jp{color:var(--muted);font-size:14px;line-height:1.7}
+.detail-info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:20px}
+.detail-info .info{min-width:0;overflow-wrap:anywhere}
+.detail-tags{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.detail-tags .chip{cursor:default}
+.detail-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.detail-action{border:1px solid rgba(167,139,250,.4);background:#282448;color:#fff;border-radius:10px;padding:11px 17px;font:inherit;font-size:13px;cursor:pointer}
+.detail-action:hover{border-color:var(--purple);background:#37305f}
+.detail-action.secondary{background:#151c31;border-color:var(--line);color:#c4cbe2}
+.detail-description{white-space:pre-line;color:#c5cbe0;font-size:14px;line-height:2;margin:0}
+.detail-section{margin-top:20px}
+.detail-series{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.series-card{min-width:0}
+.series-card img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block}
+.series-name{font-size:12px;line-height:1.5;margin-top:7px}
+.series-meta{font-size:11px;color:var(--muted);margin-top:3px}
+.detail-loading{margin-top:25px}
+@media(max-width:700px){.detail-layout{grid-template-columns: minmax(0,1fr)!important;gap:20px}.detail-poster{max-width:220px}.detail-series{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header>
+<a class="logo" href="index.html">ANIME ARCHIVE</a>
+<nav>
+<a href="index.html">首頁</a>
+<a href="database.html">動漫資料庫</a>
+<a href="seasons.html">季度新番</a>
+<a href="seasons.html#years">年份索引</a>
+<a href="watchlist.html">我的追番</a>
+</nav>
+</header>
+<main class="wrap">
+<div class="eyebrow">ANIME DETAILS</div>
+<h1 class="page-title">動漫作品詳細資料</h1>
+<div id="detailContent" class="empty detail-loading">正在讀取作品資料…</div>
+</main>
+<footer>ANIME ARCHIVE · YOUR PERSONAL ANIME DATABASE</footer>
+<script>
+const WATCHLIST_KEY = 'animeArchiveWatchlist';
+const detailRoot = document.getElementById('detailContent');
+
+function textValue(value){return String(value ?? '').trim();}
+function escapeHtml(value){
+  return textValue(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function readWatchlist(){
+  try { const value=JSON.parse(localStorage.getItem(WATCHLIST_KEY)||'[]'); return Array.isArray(value)?value:[]; }
+  catch(error){ return []; }
+}
+function saveWatchlist(items){localStorage.setItem(WATCHLIST_KEY,JSON.stringify(items));}
+function renderDetail(anime, relations, allAnime){
+  const title=textValue(anime['中文名稱'])||textValue(anime['日文名稱'])||'未命名作品';
+  const japanese=textValue(anime['日文名稱']);
+  const image=textValue(anime['圖片網址']);
+  const tags=textValue(anime['題材標籤']).split(/[、,，]/).map(v=>v.trim()).filter(Boolean);
+  const existing=readWatchlist().find(item=>item.anime_id===anime.anime_id);
+  const relatedIds=new Set();
+  relations.forEach(rel=>{
+    if(textValue(rel.anime_id)===textValue(anime.anime_id)) relatedIds.add(textValue(rel.related_anime_id));
+    if(textValue(rel.related_anime_id)===textValue(anime.anime_id)) relatedIds.add(textValue(rel.anime_id));
+  });
+  const related=allAnime.filter(item=>relatedIds.has(textValue(item.anime_id)));
+  const poster=image
+    ? '<img class="detail-poster" src="'+escapeHtml(image)+'" alt="'+escapeHtml(title)+'" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">'
+    : '<div class="poster detail-poster">✦</div>';
+  const fields=[
+    ['作品類型',anime['動畫類型']],
+    ['首播日期',anime['首播日期']],
+    ['總集數',anime['總集數']?anime['總集數']+' 集':'未公布'],
+    ['已播出集數',anime['已播出集數']?anime['已播出集數']+' 集':'尚無資料'],
+    ['播出狀態',anime['播出狀態']],
+    ['製作公司',anime['製作公司']],
+    ['所屬年份',anime['所屬年份']],
+    ['所屬季度',anime['所屬季度']]
+  ];
+  detailRoot.className='';
+  detailRoot.innerHTML=
+    '<div class="detail-layout">'+poster+
+      '<div><h2 class="detail-title">'+escapeHtml(title)+'</h2>'+
+      '<div class="detail-jp">'+(japanese?escapeHtml(japanese):'尚無日文名稱資料')+'</div>'+
+      '<div class="detail-info">'+fields.map(([label,value])=>'<div class="info"><small>'+label+'</small>'+escapeHtml(textValue(value)||'尚無資料')+'</div>').join('')+'</div>'+
+      (tags.length?'<div class="detail-tags">'+tags.map(tag=>'<span class="chip">'+escapeHtml(tag)+'</span>').join('')+'</div>':'')+
+      '<div class="detail-actions"><button id="watchlistButton" class="detail-action" type="button">'+(existing?'✓ 已加入我的追番':'＋ 加入我的追番')+'</button><a class="detail-action secondary" href="database.html">返回動漫資料庫</a></div>'+
+      '<div id="saveMessage" class="detail-jp" style="margin-top:9px"></div></div></div>'+
+    '<section class="panel detail-section"><h2 class="section-title">故事簡介</h2><p class="detail-description">'+escapeHtml(textValue(anime['作品簡介'])||'目前沒有作品簡介。')+'</p></section>'+
+    '<section class="panel detail-section"><h2 class="section-title">系列作品</h2>'+
+      (related.length?'<div class="detail-series">'+related.map(item=>'<a class="series-card" href="anime.html?id='+encodeURIComponent(textValue(item.anime_id))+'">'+(textValue(item['圖片網址'])?'<img src="'+escapeHtml(item['圖片網址'])+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'<div class="poster">✦</div>')+'<div class="series-name">'+escapeHtml(textValue(item['中文名稱'])||textValue(item['日文名稱'])||'未命名作品')+'</div><div class="series-meta">'+escapeHtml(textValue(item['所屬年份']))+'</div></a>').join('')+'</div>':'<div class="empty">目前尚未建立這部作品的系列關聯資料。</div>')+
+    '</section>';
+  document.getElementById('watchlistButton').addEventListener('click',()=>{
+    const list=readWatchlist();
+    const index=list.findIndex(item=>item.anime_id===anime.anime_id);
+    if(index>=0){
+      list.splice(index,1);
+      saveWatchlist(list);
+      document.getElementById('watchlistButton').textContent='＋ 加入我的追番';
+      document.getElementById('saveMessage').textContent='已從我的追番移除。';
+    }else{
+      list.push({...anime,watch_status:'想看',saved_at:new Date().toISOString()});
+      saveWatchlist(list);
+      document.getElementById('watchlistButton').textContent='✓ 已加入我的追番';
+      document.getElementById('saveMessage').textContent='已收藏，可前往「我的追番」查看。';
+    }
+  });
+}
+
+async function loadDetail(){
+  const id=new URLSearchParams(location.search).get('id');
+  if(!id){detailRoot.textContent='網址中沒有作品 ID，請從動漫資料庫選擇一部作品。';return;}
+  try{
+    const manifestResponse=await fetch('data/manifest.json');
+    if(!manifestResponse.ok) throw new Error('年度索引讀取失敗');
+    const manifest=await manifestResponse.json();
+    const years=Array.isArray(manifest.animeYears)?manifest.animeYears:[];
+    const datasets=await Promise.all(years.map(async year=>{
+      const response=await fetch('data/anime/'+encodeURIComponent(year)+'.json');
+      if(!response.ok) throw new Error(year+' 年資料讀取失敗');
+      const data=await response.json();
+      return Array.isArray(data)?data:[];
+    }));
+    const allAnime=datasets.flat();
+    const anime=allAnime.find(item=>textValue(item.anime_id)===id);
+    if(!anime){detailRoot.textContent='找不到這部作品，可能資料已更新或連結不正確。';return;}
+    let relations=[];
+    try{
+      const response=await fetch('data/relations/all.json');
+      if(response.ok){const data=await response.json();if(Array.isArray(data))relations=data;}
+    }catch(error){console.warn('系列關聯資料暫時無法讀取',error);}
+    document.title=(textValue(anime['中文名稱'])||textValue(anime['日文名稱'])||'作品詳細頁')+'｜ANIME ARCHIVE';
+    renderDetail(anime,relations,allAnime);
+  }catch(error){
+    detailRoot.className='empty';
+    detailRoot.textContent='作品資料載入失敗，請稍後重新整理。'+(error.message?'（'+error.message+'）':'');
+    console.error('作品詳細頁載入失敗：',error);
+  }
+}
+loadDetail();
+</script>
+</body>
+</html>
