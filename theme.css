@@ -3,13 +3,47 @@
 .theme-toggle{display:flex;align-items:center;gap:9px;padding:10px 14px;border:1px solid rgba(var(--theme-accent-rgb),.48);border-radius:999px;background:rgba(16,22,41,.94);color:#edf0ff;box-shadow:0 8px 28px rgba(0,0,0,.35);backdrop-filter:blur(14px);font:inherit;font-size:12px;cursor:pointer}
 .theme-toggle:hover{border-color:var(--theme-accent);background:#1a2038}
 .theme-toggle .theme-dot{width:12px;height:12px;border-radius:50%;background:var(--theme-accent);box-shadow:0 0 12px var(--theme-accent)}
-.theme-menu{position:absolute;left:0;bottom:calc(100% + 10px);width:205px;padding:13px;border:1px solid rgba(var(--theme-accent-rgb),.35);border-radius:14px;background:rgba(13,19,36,.97);box-shadow:0 14px 40px rgba(0,0,0,.45);backdrop-filter:blur(18px);display:none;grid-template-columns:1fr 1fr;gap:7px}
+.theme-menu{position:absolute;left:0;bottom:calc(100% + 10px);width:225px;padding:13px;border:1px solid rgba(var(--theme-accent-rgb),.35);border-radius:14px;background:rgba(13,19,36,.97);box-shadow:0 14px 40px rgba(0,0,0,.45);backdrop-filter:blur(18px);display:none;grid-template-columns:1fr 1fr;gap:7px}
 .theme-dock.open .theme-menu{display:grid}
 .theme-menu-title{grid-column:1/-1;color:#edf0ff;font-size:12px;font-weight:700;padding:1px 3px 5px}
+.theme-mode-row{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:5px}
+.theme-mode{padding:8px 3px;border:1px solid rgba(142,160,255,.18);border-radius:8px;background:rgba(255,255,255,.04);color:#dce2f5;font:inherit;font-size:11px;cursor:pointer}
+.theme-mode:hover,.theme-mode[aria-pressed=true]{border-color:var(--theme-accent);background:var(--theme-accent-soft)}
 .theme-option{display:flex;align-items:center;gap:7px;padding:8px 7px;border:1px solid rgba(142,160,255,.14);border-radius:8px;background:rgba(255,255,255,.035);color:#dce2f5;font:inherit;font-size:11px;cursor:pointer}
 .theme-option:hover,.theme-option[aria-pressed=true]{border-color:var(--theme-accent);background:var(--theme-accent-soft)}
 .theme-swatch{width:11px;height:11px;flex:none;border-radius:50%;background:var(--swatch)}
 :where(a,button,.chip,.watch-filter,.season,.anime-card,.series-card,.db-filter-group,.info,.panel):focus-visible{outline:2px solid var(--theme-accent);outline-offset:2px}
 :where(.chip.active,.watch-filter.active,.season.active,.db-filter-heading:hover){border-color:var(--theme-accent)!important}
 :where(.search:focus,.field:focus,.select:focus,.watch-status:focus){border-color:var(--theme-accent)!important}
-@media(max-width:600px){.theme-dock{left:10px;bottom:10px}.theme-toggle{padding:9px 12px}.theme-menu{width:190px}}
+html[data-mode="light"]{color-scheme:light;--bg:#f3f5fb;--panel:#fff;--panel2:#edf1fa;--line:rgba(54,68,100,.17);--text:#20283b;--muted:#68748b}
+html[data-mode="light"] body{background:radial-gradient(ellipse at 50% -20%,#e4e9fb 0%,var(--bg) 58%)!important;color:var(--text)!important}
+html[data-mode="light"] header{background:rgba(255,255,255,.9)!important;border-color:var(--line)!important;box-shadow:0 4px 18px rgba(34,48,80,.05)}
+html[data-mode="light"] nav{color:#59657d!important}
+html[data-mode="light"] nav a:hover,html[data-mode="light"] nav a.active{color:#20283b!important}
+html[data-mode="light"] .search,html[data-mode="light"] .field,html[data-mode="light"] .select,html[data-mode="light"] .db-search-toggle,html[data-mode="light"] .db-filter-search,html[data-mode="light"] .db-chip,html[data-mode="light"] .db-page-btn,html[data-mode="light"] .watch-status,html[data-mode="light"] .watch-remove{background:#fff!important;color:#263149!important;border-color:var(--line)!important}
+html[data-mode="light"] .hero{background:linear-gradient(125deg,#fff 0%,#f0edff 58%,#eaf4ff 100%)!important;border-color:rgba(var(--theme-accent-rgb),.3)!important;box-shadow:0 12px 35px rgba(60,75,120,.07)}
+html[data-mode="light"] .hero h1,html[data-mode="light"] .section-title,html[data-mode="light"] .page-title,html[data-mode="light"] .detail-title,html[data-mode="light"] .anime-name,html[data-mode="light"] .db-name,html[data-mode="light"] .watch-name,html[data-mode="light"] .series-name{color:#20283b!important}
+html[data-mode="light"] .hero p,html[data-mode="light"] .lead,html[data-mode="light"] .section-sub,html[data-mode="light"] .detail-jp,html[data-mode="light"] .detail-description,html[data-mode="light"] .anime-meta,html[data-mode="light"] .db-card-meta,html[data-mode="light"] .watch-meta{color:#68748b!important}
+html[data-mode="light"] .day,html[data-mode="light"] .tile,html[data-mode="light"] .year,html[data-mode="light"] .panel,html[data-mode="light"] .info,html[data-mode="light"] .db-filter-group,html[data-mode="light"] .anime-card,html[data-mode="light"] .db-card,html[data-mode="light"] .watch-card,html[data-mode="light"] .season,html[data-mode="light"] .year-tile,html[data-mode="light"] .series-card{background:#fff!important;color:#263149!important;border-color:var(--line)!important;box-shadow:0 5px 18px rgba(42,57,91,.045)}
+html[data-mode="light"] .day strong{color:#263149!important}
+html[data-mode="light"] .day.active,html[data-mode="light"] .day:hover,html[data-mode="light"] .tile:hover,html[data-mode="light"] .year:hover,html[data-mode="light"] .season.active,html[data-mode="light"] .season:hover,html[data-mode="light"] .db-page-btn.active,html[data-mode="light"] .db-page-btn:hover{background:var(--theme-accent-soft)!important;border-color:var(--theme-accent)!important;color:#273047!important}
+html[data-mode="light"] .chip,html[data-mode="light"] .watch-filter{background:#fff!important;color:#526078!important;border-color:var(--line)!important}
+html[data-mode="light"] .chip.active,html[data-mode="light"] .chip:hover,html[data-mode="light"] .watch-filter.active,html[data-mode="light"] .watch-filter:hover,html[data-mode="light"] .db-chip.active{background:var(--theme-accent-soft)!important;color:#273047!important;border-color:var(--theme-accent)!important}
+html[data-mode="light"] .empty,html[data-mode="light"] .season-empty{background:rgba(255,255,255,.8)!important;color:#68748b!important;border-color:var(--line)!important}
+html[data-mode="light"] .detail-description-panel{background:linear-gradient(120deg,#fff,#f0f5ff)!important;border-color:rgba(96,145,220,.25)!important;border-left-color:#60a5fa!important}
+html[data-mode="light"] .detail-info{background:linear-gradient(125deg,#fff,#f3f6fc)!important;border-color:var(--line)!important}
+html[data-mode="light"] .detail-info .info{background:transparent!important;box-shadow:none!important;color:#263149!important}
+html[data-mode="light"] .detail-info .info small{color:var(--info-accent)!important}
+html[data-mode="light"] .detail-description{color:#4d5a72!important}
+html[data-mode="light"] .detail-action{background:var(--theme-accent-soft)!important;color:#30334a!important;border-color:rgba(var(--theme-accent-rgb),.45)!important}
+html[data-mode="light"] .detail-action.secondary{background:#fff!important;color:#526078!important;border-color:var(--line)!important}
+html[data-mode="light"] .episode-button{background:#fff!important;color:#526078!important;border-color:var(--line)!important}
+html[data-mode="light"] .episode-button.is-aired{background:rgba(59,130,246,.12)!important;color:#2563a8!important;border-color:rgba(59,130,246,.4)!important}
+html[data-mode="light"] .episode-button.is-last-watched{background:rgba(34,197,94,.13)!important;color:#16834a!important;border-color:#4ade80!important}
+html[data-mode="light"] footer{color:#7b879c!important}
+html[data-mode="light"] .theme-toggle{background:rgba(255,255,255,.96);color:#263149;box-shadow:0 8px 25px rgba(42,57,91,.16)}
+html[data-mode="light"] .theme-menu{background:rgba(255,255,255,.98);border-color:rgba(var(--theme-accent-rgb),.35);box-shadow:0 14px 40px rgba(42,57,91,.2)}
+html[data-mode="light"] .theme-menu-title{color:#263149}
+html[data-mode="light"] .theme-mode,html[data-mode="light"] .theme-option{background:#f5f7fc;color:#526078;border-color:var(--line)}
+html[data-mode="light"] .theme-mode[aria-pressed=true],html[data-mode="light"] .theme-option[aria-pressed=true]{background:var(--theme-accent-soft);color:#263149;border-color:var(--theme-accent)}
+@media(max-width:600px){.theme-dock{left:10px;bottom:10px}.theme-toggle{padding:9px 12px}.theme-menu{width:215px}}
