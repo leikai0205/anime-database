@@ -33,15 +33,16 @@ header {
   border-bottom:1px solid var(--line);
   background:rgba(8,11,22,.86);
   backdrop-filter:blur(18px);
-  display:flex;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
   align-items:center;
-  justify-content:space-between;
   padding:0 5%;
   position:sticky;
   top:0;
   z-index:10;
 }
 .logo {
+  justify-self:start;
   font-size:21px;
   font-weight:800;
   letter-spacing:2px;
@@ -49,9 +50,10 @@ header {
   -webkit-background-clip:text;
   color:transparent;
 }
-nav {display:flex;gap:27px;color:#aab3d0;font-size:13px}
+nav {display:flex;justify-self:center;gap:27px;color:#aab3d0;font-size:13px}
 nav a:hover {color:white}
 .search {
+  justify-self:end;
   background:#151c31;
   border:1px solid var(--line);
   border-radius:30px;
