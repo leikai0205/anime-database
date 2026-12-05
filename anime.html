@@ -11,7 +11,16 @@
 <style>
 .detail-layout{display:grid;grid-template-columns:270px minmax(0,1fr);align-items:start;gap:34px;margin-top:24px}
 .detail-poster{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:17px;border:1px solid rgba(148,163,255,.22);background:linear-gradient(145deg,#25264b,#12192d,#322044);box-shadow:0 14px 36px rgba(0,0,0,.28)}
-.detail-title{font-size:clamp(23px,3vw,32px);line-height:1.4;margin:0 0 8px}
+.detail-title{font-size:clamp(23px,3vw,32px);line-height:1.4;margin:0 0 5px}
+.detail-heading-copy{min-width:0}
+.detail-heading-copy .detail-title{margin:0}
+.detail-heading-copy .detail-jp{margin-top:4px}
+.detail-right{min-width:0}
+.detail-description-panel{margin:0 0 16px;background:linear-gradient(120deg,rgba(21,29,52,.92),rgba(16,22,41,.82));border:1px solid rgba(96,165,250,.22);border-left:4px solid #60a5fa;border-radius:14px;padding:16px 18px}
+.detail-description-panel .section-title{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.detail-description-panel .section-title:before{content:'';width:8px;height:8px;border-radius:50%;background:#60a5fa;box-shadow:0 0 12px #60a5fa}
+.detail-classification{margin-top:14px}
+.detail-classification-label{font-size:12px;color:#c4b5fd;margin-bottom:8px;font-weight:700}
 .detail-jp{color:var(--muted);font-size:14px;line-height:1.7}
 .detail-info{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:20px;padding:13px 8px;background:linear-gradient(125deg,rgba(21,29,52,.92),rgba(16,22,41,.78));border:1px solid var(--line);border-radius:14px}
 .detail-info .info{min-width:0;overflow-wrap:anywhere;background:transparent;border:0;border-left:3px solid var(--info-accent,#60a5fa);border-radius:0;padding:9px 12px;margin:3px 0}
@@ -31,10 +40,7 @@
 .detail-heading-actions .detail-action:hover{border-color:#facc15;background:rgba(120,83,24,.42)}
 .detail-heading-actions .detail-action.secondary{border-color:rgba(250,204,21,.3);background:rgba(16,22,41,.8);color:#f3df9a}
 .detail-heading-actions .detail-action.secondary:hover{border-color:#facc15;background:rgba(120,83,24,.25)}
-@media(max-width:760px){.detail-heading-row{align-items:flex-start;flex-direction:column;gap:12px}.detail-heading-actions{justify-content:flex-start}.detail-heading-actions .detail-action{padding:9px 12px}}
-.detail-description-panel{margin-top:24px;background:linear-gradient(120deg,rgba(21,29,52,.92),rgba(16,22,41,.82));border:1px solid rgba(96,165,250,.22);border-left:4px solid #60a5fa;border-radius:14px;padding:22px 24px}
-.detail-description-panel .section-title{display:flex;align-items:center;gap:10px}
-.detail-description-panel .section-title:before{content:'';width:8px;height:8px;border-radius:50%;background:#60a5fa;box-shadow:0 0 12px #60a5fa}
+@media(max-width:760px){.detail-heading-row{align-items:flex-start;flex-direction:column;gap:12px}.detail-heading-actions{justify-content:flex-start}.detail-heading-actions .detail-action{padding:9px 12px}.detail-heading-copy .detail-title{font-size:25px}}
 .detail-action{border:1px solid rgba(167,139,250,.4);background:#282448;color:#fff;border-radius:10px;padding:11px 17px;font:inherit;font-size:13px;cursor:pointer}
 .detail-action:hover{border-color:var(--purple);background:#37305f}
 .detail-action.secondary{background:#151c31;border-color:var(--line);color:#c4cbe2}
@@ -62,8 +68,7 @@
 </nav>
 </header>
 <main class="wrap">
-<div class="eyebrow">ANIME DETAILS</div>
-<div class="detail-heading-row"><h1 class="page-title">動漫作品詳細資料</h1><div id="detailHeadingActions" class="detail-heading-actions"></div></div>
+<div class="detail-heading-row"><div class="detail-heading-copy"><h1 id="detailChineseTitle" class="page-title detail-title">作品名稱</h1><div id="detailJapaneseTitle" class="detail-jp"></div></div><div id="detailHeadingActions" class="detail-heading-actions"></div></div>
 <div id="detailContent" class="empty detail-loading">正在讀取作品資料…</div>
 </main>
 <footer>ANIME ARCHIVE · YOUR PERSONAL ANIME DATABASE</footer>
@@ -106,14 +111,15 @@ function renderDetail(anime, relations, allAnime){
     ['所屬季度',anime['所屬季度']]
   ];
   detailRoot.className='';
+  document.getElementById('detailChineseTitle').textContent=title;
+  document.getElementById('detailJapaneseTitle').textContent=japanese||'尚無日文名稱資料';
   detailRoot.innerHTML=
     '<div class="detail-layout">'+poster+
-      '<div><h2 class="detail-title">'+escapeHtml(title)+'</h2>'+
-      '<div class="detail-jp">'+(japanese?escapeHtml(japanese):'尚無日文名稱資料')+'</div>'+
+      '<div class="detail-right">'+
+      '<section class="detail-description-panel"><h2 class="section-title">故事簡介</h2><p class="detail-description">'+escapeHtml(textValue(anime['作品簡介'])||'目前沒有作品簡介。')+'</p></section>'+
       '<div class="detail-info">'+fields.map(([label,value])=>'<div class="info"><small>'+label+'</small>'+escapeHtml(textValue(value)||'尚無資料')+'</div>').join('')+'</div>'+
-      (tags.length?'<div class="detail-tags">'+tags.map(tag=>'<span class="chip">'+escapeHtml(tag)+'</span>').join('')+'</div>':'')+
+      (tags.length?'<div class="detail-classification"><div class="detail-classification-label">分類</div><div class="detail-tags">'+tags.map(tag=>'<span class="chip">'+escapeHtml(tag)+'</span>').join('')+'</div></div>':'')+
       '</div></div>'+
-    '<section class="detail-description-panel"><h2 class="section-title">故事簡介</h2><p class="detail-description">'+escapeHtml(textValue(anime['作品簡介'])||'目前沒有作品簡介。')+'</p></section>'+
     '<section class="panel detail-section"><h2 class="section-title">系列作品</h2>'+
       (related.length?'<div class="detail-series">'+related.map(item=>'<a class="series-card" href="anime.html?id='+encodeURIComponent(textValue(item.anime_id))+'">'+(textValue(item['圖片網址'])?'<img src="'+escapeHtml(item['圖片網址'])+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'<div class="poster">✦</div>')+'<div class="series-name">'+escapeHtml(textValue(item['中文名稱'])||textValue(item['日文名稱'])||'未命名作品')+'</div><div class="series-meta">'+escapeHtml(textValue(item['所屬年份']))+'</div></a>').join('')+'</div>':'<div class="empty">目前尚未建立這部作品的系列關聯資料。</div>')+
     '</section>';
