@@ -504,7 +504,11 @@ function renderWeeklyDay(dayNumber) {
 
     const meta = document.createElement('div');
     meta.className = 'anime-meta';
-    meta.textContent = [row['播出時間'], row['播出集數']].filter(Boolean).join(' · ') || '播出時間未定';
+    const episodeValue = String(row['播出集數'] || '').trim();
+    const episodeLabel = /^\\d+(?:\\.\\d+)?$/.test(episodeValue)
+      ? '第' + episodeValue + '集'
+      : episodeValue;
+    meta.textContent = [row['播出時間'], episodeLabel].filter(Boolean).join(' · ') || '播出時間未定';
     if (String(row['跨季標記'] || '').trim()) {
       const crossSeason = document.createElement('span');
       crossSeason.className = 'cross-season-tag';
