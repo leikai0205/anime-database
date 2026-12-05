@@ -1,0 +1,436 @@
+[
+  {
+    "relation_id": "MAN-0001",
+    "anime_id": "YA-666",
+    "related_anime_id": "YA-669",
+    "關聯類型": "續作",
+    "排序": 1
+  },
+  {
+    "relation_id": "MAN-0002",
+    "anime_id": "YA-666",
+    "related_anime_id": "YA-670",
+    "關聯類型": "續作",
+    "排序": 2
+  },
+  {
+    "relation_id": "MAN-0003",
+    "anime_id": "YA-666",
+    "related_anime_id": "YA-136",
+    "關聯類型": "續作",
+    "排序": 3
+  },
+  {
+    "relation_id": "MAN-0004",
+    "anime_id": "YA-666",
+    "related_anime_id": "YA-672",
+    "關聯類型": "續作",
+    "排序": 4
+  },
+  {
+    "relation_id": "MAN-0005",
+    "anime_id": "YA-666",
+    "related_anime_id": "YA-2888",
+    "關聯類型": "續作",
+    "排序": 5
+  },
+  {
+    "relation_id": "MAN-0006",
+    "anime_id": "YA-666",
+    "related_anime_id": "YA-4200",
+    "關聯類型": "續作",
+    "排序": 6
+  },
+  {
+    "relation_id": "MAN-0007",
+    "anime_id": "YA-666",
+    "related_anime_id": "YA-5511",
+    "關聯類型": "續作",
+    "排序": 7
+  },
+  {
+    "relation_id": "MAN-0008",
+    "anime_id": "YA-666",
+    "related_anime_id": "YA-6182",
+    "關聯類型": "續作",
+    "排序": 8
+  },
+  {
+    "relation_id": "MAN-0009",
+    "anime_id": "YA-814",
+    "related_anime_id": "YA-827",
+    "關聯類型": "續作",
+    "排序": 9
+  },
+  {
+    "relation_id": "MAN-0010",
+    "anime_id": "YA-814",
+    "related_anime_id": "YA-569",
+    "關聯類型": "續作",
+    "排序": 10
+  },
+  {
+    "relation_id": "MAN-0011",
+    "anime_id": "YA-814",
+    "related_anime_id": "YA-570",
+    "關聯類型": "續作",
+    "排序": 11
+  },
+  {
+    "relation_id": "MAN-0012",
+    "anime_id": "YA-814",
+    "related_anime_id": "YA-829",
+    "關聯類型": "續作",
+    "排序": 12
+  },
+  {
+    "relation_id": "MAN-0013",
+    "anime_id": "YA-814",
+    "related_anime_id": "YA-2143",
+    "關聯類型": "續作",
+    "排序": 13
+  },
+  {
+    "relation_id": "MAN-0014",
+    "anime_id": "YA-814",
+    "related_anime_id": "YA-3578",
+    "關聯類型": "續作",
+    "排序": 14
+  },
+  {
+    "relation_id": "MAN-0015",
+    "anime_id": "YA-814",
+    "related_anime_id": "YA-4106",
+    "關聯類型": "續作",
+    "排序": 15
+  },
+  {
+    "relation_id": "MAN-0016",
+    "anime_id": "YA-249",
+    "related_anime_id": "YA-2885",
+    "關聯類型": "續作",
+    "排序": 16
+  },
+  {
+    "relation_id": "MAN-0017",
+    "anime_id": "YA-249",
+    "related_anime_id": "YA-1490",
+    "關聯類型": "續作",
+    "排序": 17
+  },
+  {
+    "relation_id": "MAN-0018",
+    "anime_id": "YA-249",
+    "related_anime_id": "YA-3411",
+    "關聯類型": "續作",
+    "排序": 18
+  },
+  {
+    "relation_id": "MAN-0019",
+    "anime_id": "YA-249",
+    "related_anime_id": "YA-4335",
+    "關聯類型": "續作",
+    "排序": 19
+  },
+  {
+    "relation_id": "MAN-0020",
+    "anime_id": "YA-249",
+    "related_anime_id": "YA-1489",
+    "關聯類型": "總集篇",
+    "排序": 20
+  },
+  {
+    "relation_id": "MAN-0021",
+    "anime_id": "YA-249",
+    "related_anime_id": "YA-4143",
+    "關聯類型": "總集篇",
+    "排序": 21
+  },
+  {
+    "relation_id": "MAN-0022",
+    "anime_id": "YA-249",
+    "related_anime_id": "YA-6645",
+    "關聯類型": "總集篇",
+    "排序": 22
+  },
+  {
+    "relation_id": "MAN-0023",
+    "anime_id": "YA-590",
+    "related_anime_id": "YA-3410",
+    "關聯類型": "續作",
+    "排序": 23
+  },
+  {
+    "relation_id": "MAN-0024",
+    "anime_id": "YA-590",
+    "related_anime_id": "YA-4942",
+    "關聯類型": "續作",
+    "排序": 24
+  },
+  {
+    "relation_id": "MAN-0025",
+    "anime_id": "YA-120",
+    "related_anime_id": "YA-1153",
+    "關聯類型": "續作",
+    "排序": 25
+  },
+  {
+    "relation_id": "MAN-0026",
+    "anime_id": "YA-120",
+    "related_anime_id": "YA-14",
+    "關聯類型": "續作",
+    "排序": 26
+  },
+  {
+    "relation_id": "MAN-0027",
+    "anime_id": "YA-120",
+    "related_anime_id": "YA-64",
+    "關聯類型": "續作",
+    "排序": 27
+  },
+  {
+    "relation_id": "MAN-0028",
+    "anime_id": "YA-120",
+    "related_anime_id": "YA-203",
+    "關聯類型": "續作",
+    "排序": 28
+  },
+  {
+    "relation_id": "MAN-0029",
+    "anime_id": "YA-120",
+    "related_anime_id": "YA-204",
+    "關聯類型": "續作",
+    "排序": 29
+  },
+  {
+    "relation_id": "MAN-0030",
+    "anime_id": "YA-657",
+    "related_anime_id": "YA-4399",
+    "關聯類型": "外傳續作",
+    "排序": 30
+  },
+  {
+    "relation_id": "MAN-0031",
+    "anime_id": "YA-563",
+    "related_anime_id": "YA-718",
+    "關聯類型": "續作",
+    "排序": 31
+  },
+  {
+    "relation_id": "MAN-0032",
+    "anime_id": "YA-563",
+    "related_anime_id": "YA-1605",
+    "關聯類型": "續作",
+    "排序": 32
+  },
+  {
+    "relation_id": "MAN-0033",
+    "anime_id": "YA-563",
+    "related_anime_id": "YA-3990",
+    "關聯類型": "續作",
+    "排序": 33
+  },
+  {
+    "relation_id": "MAN-0034",
+    "anime_id": "YA-563",
+    "related_anime_id": "YA-5480",
+    "關聯類型": "續作",
+    "排序": 34
+  },
+  {
+    "relation_id": "MAN-0035",
+    "anime_id": "YA-563",
+    "related_anime_id": "YA-6604",
+    "關聯類型": "續作",
+    "排序": 35
+  },
+  {
+    "relation_id": "MAN-0036",
+    "anime_id": "YA-563",
+    "related_anime_id": "YA-1069",
+    "關聯類型": "外傳",
+    "排序": 36
+  },
+  {
+    "relation_id": "MAN-0037",
+    "anime_id": "YA-563",
+    "related_anime_id": "YA-4122",
+    "關聯類型": "外傳",
+    "排序": 37
+  },
+  {
+    "relation_id": "MAN-0038",
+    "anime_id": "YA-1427",
+    "related_anime_id": "YA-1428",
+    "關聯類型": "續作",
+    "排序": 38
+  },
+  {
+    "relation_id": "MAN-0039",
+    "anime_id": "YA-1427",
+    "related_anime_id": "YA-1429",
+    "關聯類型": "續作",
+    "排序": 39
+  },
+  {
+    "relation_id": "MAN-0040",
+    "anime_id": "YA-1427",
+    "related_anime_id": "YA-1430",
+    "關聯類型": "續作",
+    "排序": 40
+  },
+  {
+    "relation_id": "MAN-0041",
+    "anime_id": "YA-1427",
+    "related_anime_id": "YA-552",
+    "關聯類型": "續作",
+    "排序": 41
+  },
+  {
+    "relation_id": "MAN-0042",
+    "anime_id": "YA-1427",
+    "related_anime_id": "YA-1583",
+    "關聯類型": "續作",
+    "排序": 42
+  },
+  {
+    "relation_id": "MAN-0043",
+    "anime_id": "YA-1427",
+    "related_anime_id": "YA-3552",
+    "關聯類型": "續作",
+    "排序": 43
+  },
+  {
+    "relation_id": "MAN-0044",
+    "anime_id": "YA-1427",
+    "related_anime_id": "YA-3930",
+    "關聯類型": "續作",
+    "排序": 44
+  },
+  {
+    "relation_id": "MAN-0045",
+    "anime_id": "YA-5811",
+    "related_anime_id": "YA-6328",
+    "關聯類型": "同系列分段",
+    "排序": 45
+  },
+  {
+    "relation_id": "MAN-0046",
+    "anime_id": "YA-5811",
+    "related_anime_id": "YA-6769",
+    "關聯類型": "同系列分段",
+    "排序": 46
+  },
+  {
+    "relation_id": "MAN-0047",
+    "anime_id": "YA-1824",
+    "related_anime_id": "YA-1828",
+    "關聯類型": "續作",
+    "排序": 47
+  },
+  {
+    "relation_id": "MAN-0048",
+    "anime_id": "YA-1824",
+    "related_anime_id": "YA-1830",
+    "關聯類型": "續作",
+    "排序": 48
+  },
+  {
+    "relation_id": "MAN-0049",
+    "anime_id": "YA-1824",
+    "related_anime_id": "YA-417",
+    "關聯類型": "續作",
+    "排序": 49
+  },
+  {
+    "relation_id": "MAN-0050",
+    "anime_id": "YA-1824",
+    "related_anime_id": "YA-596",
+    "關聯類型": "續作",
+    "排序": 50
+  },
+  {
+    "relation_id": "MAN-0051",
+    "anime_id": "YA-4120",
+    "related_anime_id": "YA-5054",
+    "關聯類型": "續作",
+    "排序": 51
+  },
+  {
+    "relation_id": "MAN-0052",
+    "anime_id": "YA-4120",
+    "related_anime_id": "YA-5933",
+    "關聯類型": "續作",
+    "排序": 52
+  },
+  {
+    "relation_id": "MAN-0053",
+    "anime_id": "YA-4120",
+    "related_anime_id": "YA-6100",
+    "關聯類型": "續作",
+    "排序": 53
+  },
+  {
+    "relation_id": "MAN-0054",
+    "anime_id": "YA-3876",
+    "related_anime_id": "YA-5483",
+    "關聯類型": "續作",
+    "排序": 54
+  },
+  {
+    "relation_id": "MAN-0055",
+    "anime_id": "YA-3876",
+    "related_anime_id": "YA-6324",
+    "關聯類型": "續作",
+    "排序": 55
+  },
+  {
+    "relation_id": "MAN-0056",
+    "anime_id": "YA-3028",
+    "related_anime_id": "YA-3773",
+    "關聯類型": "續作",
+    "排序": 56
+  },
+  {
+    "relation_id": "MAN-0057",
+    "anime_id": "YA-3028",
+    "related_anime_id": "YA-4063",
+    "關聯類型": "續作",
+    "排序": 57
+  },
+  {
+    "relation_id": "MAN-0058",
+    "anime_id": "YA-3028",
+    "related_anime_id": "YA-5274",
+    "關聯類型": "續作",
+    "排序": 58
+  },
+  {
+    "relation_id": "MAN-0059",
+    "anime_id": "YA-576",
+    "related_anime_id": "YA-577",
+    "關聯類型": "續作",
+    "排序": 59
+  },
+  {
+    "relation_id": "MAN-0060",
+    "anime_id": "YA-576",
+    "related_anime_id": "YA-578",
+    "關聯類型": "續作",
+    "排序": 60
+  },
+  {
+    "relation_id": "MAN-0061",
+    "anime_id": "YA-576",
+    "related_anime_id": "YA-1878",
+    "關聯類型": "續作",
+    "排序": 61
+  },
+  {
+    "relation_id": "MAN-0062",
+    "anime_id": "YA-3430",
+    "related_anime_id": "YA-5473",
+    "關聯類型": "續作",
+    "排序": 62
+  }
+]
