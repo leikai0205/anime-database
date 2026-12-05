@@ -9,15 +9,24 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="pages.css">
 <style>
-.detail-layout{align-items:start}
-.detail-poster{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:15px;border:1px solid var(--line);background:linear-gradient(145deg,#25264b,#12192d,#322044)}
+.detail-layout{display:grid;grid-template-columns:270px minmax(0,1fr);align-items:start;gap:34px;margin-top:24px}
+.detail-poster{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:17px;border:1px solid rgba(148,163,255,.22);background:linear-gradient(145deg,#25264b,#12192d,#322044);box-shadow:0 14px 36px rgba(0,0,0,.28)}
 .detail-title{font-size:clamp(23px,3vw,32px);line-height:1.4;margin:0 0 8px}
 .detail-jp{color:var(--muted);font-size:14px;line-height:1.7}
-.detail-info{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-top:20px}
-.detail-info .info{min-width:0;overflow-wrap:anywhere}
-.detail-tags{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.detail-info{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:20px;padding:13px 8px;background:linear-gradient(125deg,rgba(21,29,52,.92),rgba(16,22,41,.78));border:1px solid var(--line);border-radius:14px}
+.detail-info .info{min-width:0;overflow-wrap:anywhere;background:transparent;border:0;border-left:3px solid var(--info-accent,#60a5fa);border-radius:0;padding:9px 12px;margin:3px 0}
+.detail-info .info:nth-child(4n+1){--info-accent:#60a5fa}
+.detail-info .info:nth-child(4n+2){--info-accent:#f472b6}
+.detail-info .info:nth-child(4n+3){--info-accent:#4ade80}
+.detail-info .info:nth-child(4n){--info-accent:#fb7185}
+.detail-info .info small{display:block;color:var(--info-accent);font-size:12px;margin-bottom:6px}
+.detail-info .info{color:#edf0ff;font-size:15px;font-weight:600}
+.detail-tags{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
 .detail-tags .chip{cursor:default}
-.detail-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.detail-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.detail-description-panel{margin-top:24px;background:linear-gradient(120deg,rgba(21,29,52,.92),rgba(16,22,41,.82));border:1px solid rgba(96,165,250,.22);border-left:4px solid #60a5fa;border-radius:14px;padding:22px 24px}
+.detail-description-panel .section-title{display:flex;align-items:center;gap:10px}
+.detail-description-panel .section-title:before{content:'';width:8px;height:8px;border-radius:50%;background:#60a5fa;box-shadow:0 0 12px #60a5fa}
 .detail-action{border:1px solid rgba(167,139,250,.4);background:#282448;color:#fff;border-radius:10px;padding:11px 17px;font:inherit;font-size:13px;cursor:pointer}
 .detail-action:hover{border-color:var(--purple);background:#37305f}
 .detail-action.secondary{background:#151c31;border-color:var(--line);color:#c4cbe2}
@@ -29,7 +38,8 @@
 .series-name{font-size:12px;line-height:1.5;margin-top:7px}
 .series-meta{font-size:11px;color:var(--muted);margin-top:3px}
 .detail-loading{margin-top:25px}
-@media(max-width:700px){.detail-layout{grid-template-columns: minmax(0,1fr)!important;gap:20px}.detail-poster{max-width:220px}.detail-series{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){.detail-layout{grid-template-columns:230px minmax(0,1fr);gap:22px}.detail-info{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.detail-layout{grid-template-columns:minmax(0,1fr)!important;gap:20px}.detail-poster{max-width:240px}.detail-info{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px 6px}.detail-description-panel{padding:18px}.detail-series{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -96,7 +106,7 @@ function renderDetail(anime, relations, allAnime){
       (tags.length?'<div class="detail-tags">'+tags.map(tag=>'<span class="chip">'+escapeHtml(tag)+'</span>').join('')+'</div>':'')+
       '<div class="detail-actions"><button id="watchlistButton" class="detail-action" type="button">'+(existing?'✓ 已加入我的追番':'＋ 加入我的追番')+'</button><a class="detail-action secondary" href="database.html">返回動漫資料庫</a></div>'+
       '<div id="saveMessage" class="detail-jp" style="margin-top:9px"></div></div></div>'+
-    '<section class="panel detail-section"><h2 class="section-title">故事簡介</h2><p class="detail-description">'+escapeHtml(textValue(anime['作品簡介'])||'目前沒有作品簡介。')+'</p></section>'+
+    '<section class="detail-description-panel"><h2 class="section-title">故事簡介</h2><p class="detail-description">'+escapeHtml(textValue(anime['作品簡介'])||'目前沒有作品簡介。')+'</p></section>'+
     '<section class="panel detail-section"><h2 class="section-title">系列作品</h2>'+
       (related.length?'<div class="detail-series">'+related.map(item=>'<a class="series-card" href="anime.html?id='+encodeURIComponent(textValue(item.anime_id))+'">'+(textValue(item['圖片網址'])?'<img src="'+escapeHtml(item['圖片網址'])+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'<div class="poster">✦</div>')+'<div class="series-name">'+escapeHtml(textValue(item['中文名稱'])||textValue(item['日文名稱'])||'未命名作品')+'</div><div class="series-meta">'+escapeHtml(textValue(item['所屬年份']))+'</div></a>').join('')+'</div>':'<div class="empty">目前尚未建立這部作品的系列關聯資料。</div>')+
     '</section>';
