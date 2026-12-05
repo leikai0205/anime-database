@@ -207,10 +207,17 @@ async function loadDetail(){
     const anime=allAnime.find(item=>textValue(item.anime_id)===id);
     if(!anime){detailRoot.textContent='找不到這部作品，可能資料已更新或連結不正確。';return;}
     let relations=[];
-    try{
-      const response=await fetch('data/relations/all.json');
-      if(response.ok){const data=await response.json();if(Array.isArray(data))relations=data;}
-    }catch(error){console.warn('系列關聯資料暫時無法讀取',error);}
+    const relationSources=await Promise.all([
+      fetch('data/relations/all.json').catch(()=>null),
+      fetch('data/relations/manual.json').catch(()=>null)
+    ]);
+    for(const response of relationSources){
+      if(!response||!response.ok) continue;
+      try{
+        const data=await response.json();
+        if(Array.isArray(data)) relations.push(...data);
+      }catch(error){console.warn('部分系列關聯資料無法讀取',error);}
+    }
     document.title=(textValue(anime['中文名稱'])||textValue(anime['日文名稱'])||'作品詳細頁')+'｜ANIME ARCHIVE';
     renderDetail(anime,relations,allAnime);
   }catch(error){
