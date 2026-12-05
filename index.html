@@ -137,6 +137,7 @@ main {max-width:1400px;margin:auto;padding:38px 5% 70px}
 }
 .anime-name {font-size:13px;font-weight:600;margin-top:10px;line-height:1.5}
 .anime-meta {font-size:11px;color:var(--muted);margin-top:4px}
+.anime-meta .cross-season-tag {color:var(--theme-accent);font-weight:600}
 .year-grid {
   display:grid;
   grid-template-columns:repeat(6,1fr);
@@ -504,6 +505,12 @@ function renderWeeklyDay(dayNumber) {
     const meta = document.createElement('div');
     meta.className = 'anime-meta';
     meta.textContent = [row['播出時間'], row['播出集數']].filter(Boolean).join(' · ') || '播出時間未定';
+    if (String(row['跨季標記'] || '').trim()) {
+      const crossSeason = document.createElement('span');
+      crossSeason.className = 'cross-season-tag';
+      crossSeason.textContent = ' · 跨季';
+      meta.appendChild(crossSeason);
+    }
 
     card.append(poster, name, meta);
     grid.appendChild(card);
