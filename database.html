@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="pages.css">
 <style>
-.db-toolbar{display:grid;grid-template-columns:minmax(220px,1fr) 180px 180px;gap:12px;margin:25px 0 18px}
+.db-toolbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:25px 0 18px}.db-toolbar .field{grid-column:span 2}.db-toolbar .select{width:100%;min-width:0}
 .db-toolbar .field,.db-toolbar .select{width:100%;min-width:0}
 .db-summary{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 18px;color:var(--muted);font-size:12px}
 .db-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:20px 15px}
@@ -44,11 +44,15 @@
 <main class="wrap">
 <div class="eyebrow">ANIME LIBRARY</div>
 <h1 class="page-title">動漫資料庫</h1>
-<p class="lead">探索從 1968 年至今的動畫作品。可依作品名稱、年份與動畫類型查找。</p>
+<p class="lead">探索從 1968 年至今的動畫作品。可依名稱、年份、類型、製作公司、題材與播出狀態查找。</p>
 <div class="db-toolbar">
 <input id="searchInput" class="field" type="search" placeholder="搜尋中文名稱、日文名稱或關鍵字…" autocomplete="off">
 <select id="yearSelect" class="select"><option value="">全部年份</option></select>
 <select id="typeSelect" class="select"><option value="">全部類型</option></select>
+<select id="studioSelect" class="select"><option value="">全部製作公司</option></select>
+<select id="tagSelect" class="select"><option value="">全部題材標籤</option></select>
+<select id="statusSelect" class="select"><option value="">全部播出狀態</option></select>
+<select id="sortSelect" class="select"><option value="newest">首播日期：最新優先</option><option value="oldest">首播日期：最早優先</option><option value="title">作品名稱：A → Z</option><option value="year-desc">年份：新到舊</option><option value="year-asc">年份：舊到新</option></select>
 </div>
 <div class="panel">
 <div class="db-summary"><span id="resultCount">正在讀取動漫資料…</span><span id="pageInfo"></span></div>
@@ -65,6 +69,10 @@ let currentPage = 1;
 const searchInput = document.getElementById('searchInput');
 const yearSelect = document.getElementById('yearSelect');
 const typeSelect = document.getElementById('typeSelect');
+const studioSelect = document.getElementById('studioSelect');
+const tagSelect = document.getElementById('tagSelect');
+const statusSelect = document.getElementById('statusSelect');
+const sortSelect = document.getElementById('sortSelect');
 const animeGrid = document.getElementById('animeGrid');
 const resultCount = document.getElementById('resultCount');
 const pageInfo = document.getElementById('pageInfo');
@@ -129,11 +137,29 @@ function applyFilters(resetPage = true) {
   const keyword = searchInput.value.trim().toLocaleLowerCase();
   const year = yearSelect.value;
   const type = typeSelect.value;
+  const studio = studioSelect.value;
+  const tag = tagSelect.value;
+  const status = statusSelect.value;
+  const sort = sortSelect.value;
   filteredAnime = allAnime.filter(anime => {
     if (year && safeText(anime['所屬年份']) !== year) return false;
     if (type && safeText(anime['動畫類型']) !== type) return false;
+    if (studio && !safeText(anime['製作公司']).split(/[、,，;；]/).map(v=>v.trim()).includes(studio)) return false;
+    if (tag && !safeText(anime['題材標籤']).split(/[、,，;；]/).map(v=>v.trim()).includes(tag)) return false;
+    if (status && safeText(anime['播出狀態']) !== status) return false;
     if (keyword && !animeSearchText(anime).includes(keyword)) return false;
     return true;
+  });
+  filteredAnime.sort((a,b)=>{
+    const dateA=safeText(a['首播日期']); const dateB=safeText(b['首播日期']);
+    const yearA=Number(a['所屬年份'])||0; const yearB=Number(b['所屬年份'])||0;
+    const titleA=safeText(a['中文名稱'])||safeText(a['日文名稱']);
+    const titleB=safeText(b['中文名稱'])||safeText(b['日文名稱']);
+    if(sort==='oldest') return (dateA||'9999').localeCompare(dateB||'9999');
+    if(sort==='title') return titleA.localeCompare(titleB,'zh-Hant');
+    if(sort==='year-asc') return yearA-yearB || dateA.localeCompare(dateB);
+    if(sort==='year-desc') return yearB-yearA || dateB.localeCompare(dateA);
+    return (dateB||'0000').localeCompare(dateA||'0000');
   });
   if (resetPage) currentPage = 1;
   renderCards();
@@ -158,10 +184,19 @@ async function loadDatabase() {
     }));
     allAnime = datasets.flat();
 
+    function fillSelect(select, placeholder, values) {
+      select.innerHTML = '<option value="">' + placeholder + '</option>' + values.map(value =>
+        '<option value="' + value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;') + '">' + value.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</option>'
+      ).join('');
+    }
     const types = [...new Set(allAnime.map(item => safeText(item['動畫類型'])).filter(Boolean))].sort();
-    typeSelect.innerHTML = '<option value="">全部類型</option>' + types.map(type =>
-      '<option value="' + type.replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '">' + type + '</option>'
-    ).join('');
+    const studios = [...new Set(allAnime.flatMap(item => safeText(item['製作公司']).split(/[、,，;；]/).map(v=>v.trim()).filter(Boolean)))].sort((a,b)=>a.localeCompare(b,'zh-Hant')).slice(0,250);
+    const tags = [...new Set(allAnime.flatMap(item => safeText(item['題材標籤']).split(/[、,，;；]/).map(v=>v.trim()).filter(Boolean)))].sort((a,b)=>a.localeCompare(b,'zh-Hant')).slice(0,300);
+    const statuses = [...new Set(allAnime.map(item => safeText(item['播出狀態'])).filter(Boolean))].sort();
+    fillSelect(typeSelect, '全部類型', types);
+    fillSelect(studioSelect, '全部製作公司', studios);
+    fillSelect(tagSelect, '全部題材標籤', tags);
+    fillSelect(statusSelect, '全部播出狀態', statuses);
 
     const params = new URLSearchParams(location.search);
     if (params.get('q')) searchInput.value = params.get('q');
@@ -177,6 +212,10 @@ async function loadDatabase() {
 searchInput.addEventListener('input', () => applyFilters());
 yearSelect.addEventListener('change', () => applyFilters());
 typeSelect.addEventListener('change', () => applyFilters());
+studioSelect.addEventListener('change', () => applyFilters());
+tagSelect.addEventListener('change', () => applyFilters());
+statusSelect.addEventListener('change', () => applyFilters());
+sortSelect.addEventListener('change', () => applyFilters());
 pagination.addEventListener('click', event => {
   const button = event.target.closest('button[data-page]');
   if (!button || button.disabled) return;
