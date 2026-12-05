@@ -576,6 +576,15 @@ async function loadHomepageWeekly() {
   }
 }
 
+// 依照台灣當地日期，自動選取今天星期幾
+const todayWeekday = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'Asia/Taipei', weekday: 'short'
+}).format(new Date());
+const weekdayNumber = {Sun:0, Mon:1, Tue:2, Wed:3, Thu:4, Fri:5, Sat:6}[todayWeekday];
+document.querySelectorAll('.day').forEach(day => {
+  day.classList.toggle('active', Number(day.dataset.day) === weekdayNumber);
+});
+
 document.querySelectorAll('.day').forEach(day => {
   day.addEventListener('click', () => {
     document.querySelectorAll('.day').forEach(item => item.classList.remove('active'));
