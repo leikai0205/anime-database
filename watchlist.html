@@ -1,1 +1,109 @@
-<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>我的追番｜ANIME ARCHIVE</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="pages.css"></head><body><header><a class="logo" href="index.html">ANIME ARCHIVE</a><nav><a href="index.html">首頁</a><a href="database.html">動漫資料庫</a><a href="seasons.html">季度新番</a><a href="seasons.html#years">年份索引</a><a href="watchlist.html">我的追番</a></nav></header><main class="wrap"><div class="eyebrow">MY ANIME LIST</div><h1 class="page-title">我的追番</h1><p class="lead">收藏想看的作品，日後也能整理正在追蹤與已看完的動畫。</p><div class="chips"><span class="chip active">全部收藏</span><span class="chip">想看</span><span class="chip">觀看中</span><span class="chip">已看完</span></div><div class="empty">目前還沒有收藏作品。<br>之後可以在動畫詳細頁按下「加入我的追番」。</div></main><footer>ANIME ARCHIVE · YOUR PERSONAL ANIME DATABASE</footer></body></html>
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的追番｜ANIME ARCHIVE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="pages.css">
+<style>
+.watch-filters{display:flex;gap:9px;flex-wrap:wrap;margin:24px 0}
+.watch-filter{border:1px solid var(--line);background:#11182b;color:#b9c2df;padding:8px 14px;border-radius:30px;font-size:12px;cursor:pointer}
+.watch-filter.active,.watch-filter:hover{border-color:var(--purple);background:#282448;color:white}
+.watch-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px 14px}
+.watch-card{min-width:0}
+.watch-poster{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:11px;border:1px solid var(--line);background:#151c31}
+.watch-name{font-size:13px;font-weight:600;line-height:1.5;margin-top:8px}
+.watch-meta{font-size:11px;color:var(--muted);margin-top:4px}
+.watch-controls{display:flex;gap:7px;margin-top:9px}
+.watch-status{flex:1;min-width:0;background:#151c31;border:1px solid var(--line);border-radius:8px;color:var(--text);padding:7px;font:inherit;font-size:11px}
+.watch-remove{border:1px solid var(--line);border-radius:8px;background:#151c31;color:#c4cbe2;padding:6px 9px;cursor:pointer;font-size:11px}
+.watch-remove:hover{border-color:#f472b6;color:#f9a8d4}
+@media(max-width:850px){.watch-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:600px){.watch-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:15px 10px}}
+</style>
+</head>
+<body>
+<header>
+<a class="logo" href="index.html">ANIME ARCHIVE</a>
+<nav>
+<a href="index.html">首頁</a>
+<a href="database.html">動漫資料庫</a>
+<a href="seasons.html">季度新番</a>
+<a href="seasons.html#years">年份索引</a>
+<a class="active" href="watchlist.html">我的追番</a>
+</nav>
+</header>
+<main class="wrap">
+<div class="eyebrow">MY ANIME LIST</div>
+<h1 class="page-title">我的追番</h1>
+<p class="lead">收藏想看的作品，並整理目前的觀看進度。收藏資料會保存在這台裝置的瀏覽器中。</p>
+<div class="watch-filters" id="watchFilters">
+<button class="watch-filter active" data-status="全部" type="button">全部收藏</button>
+<button class="watch-filter" data-status="想看" type="button">想看</button>
+<button class="watch-filter" data-status="觀看中" type="button">觀看中</button>
+<button class="watch-filter" data-status="已看完" type="button">已看完</button>
+</div>
+<div id="watchSummary" class="muted" style="font-size:12px;margin-bottom:15px"></div>
+<div id="watchGrid" class="watch-grid"></div>
+</main>
+<footer>ANIME ARCHIVE · YOUR PERSONAL ANIME DATABASE</footer>
+<script>
+const WATCHLIST_KEY='animeArchiveWatchlist';
+let activeStatus='全部';
+const grid=document.getElementById('watchGrid');
+const summary=document.getElementById('watchSummary');
+function readList(){
+  try{const value=JSON.parse(localStorage.getItem(WATCHLIST_KEY)||'[]');return Array.isArray(value)?value:[];}
+  catch(error){return [];}
+}
+function writeList(list){localStorage.setItem(WATCHLIST_KEY,JSON.stringify(list));}
+function esc(value){return String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function renderList(){
+  const list=readList();
+  const items=activeStatus==='全部'?list:list.filter(item=>(item.watch_status||'想看')===activeStatus);
+  summary.textContent='共收藏 '+list.length+' 部作品';
+  if(!items.length){
+    grid.className='';
+    grid.innerHTML='<div class="empty">'+(list.length?'這個分類目前沒有作品。':'目前還沒有收藏作品。<br>可以到動漫資料庫選擇作品，再按「加入我的追番」。')+'</div>';
+    return;
+  }
+  grid.className='watch-grid';
+  grid.innerHTML=items.map(item=>{
+    const id=esc(item.anime_id);
+    const title=esc(item['中文名稱']||item['日文名稱']||'未命名作品');
+    const image=esc(item['圖片網址']||'');
+    const meta=[item['所屬年份'],item['動畫類型'],item['播出狀態']].filter(Boolean).map(esc).join(' · ');
+    return '<article class="watch-card">'+
+      '<a href="anime.html?id='+encodeURIComponent(item.anime_id)+'">'+(image?'<img class="watch-poster" src="'+image+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'<div class="watch-poster"></div>')+
+      '<div class="watch-name">'+title+'</div></a><div class="watch-meta">'+(meta||'動畫作品')+'</div>'+
+      '<div class="watch-controls"><select class="watch-status" data-id="'+id+'" aria-label="觀看狀態">'+['想看','觀看中','已看完'].map(status=>'<option value="'+status+'"'+((item.watch_status||'想看')===status?' selected':'')+'>'+status+'</option>').join('')+'</select>'+
+      '<button class="watch-remove" data-remove="'+id+'" type="button">移除</button></div></article>';
+  }).join('');
+}
+document.getElementById('watchFilters').addEventListener('click',event=>{
+  const button=event.target.closest('[data-status]');
+  if(!button)return;
+  activeStatus=button.dataset.status;
+  document.querySelectorAll('.watch-filter').forEach(item=>item.classList.toggle('active',item===button));
+  renderList();
+});
+grid.addEventListener('change',event=>{
+  const select=event.target.closest('select[data-id]');
+  if(!select)return;
+  const list=readList();
+  const item=list.find(entry=>entry.anime_id===select.dataset.id);
+  if(item){item.watch_status=select.value;writeList(list);renderList();}
+});
+grid.addEventListener('click',event=>{
+  const button=event.target.closest('button[data-remove]');
+  if(!button)return;
+  writeList(readList().filter(item=>item.anime_id!==button.dataset.remove));
+  renderList();
+});
+renderList();
+</script>
+</body>
+</html>
