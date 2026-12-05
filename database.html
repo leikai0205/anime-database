@@ -28,6 +28,7 @@
 @media(max-width:800px){.db-toolbar{grid-template-columns:repeat(3,150px)}.db-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:560px){.db-toolbar{grid-template-columns:repeat(3,150px)}.db-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 11px}.db-card-name{font-size:12px}.db-summary{align-items:flex-start;flex-direction:column}.db-filter-heading{padding:9px 11px}.db-filter-options{padding:0 11px 11px;gap:7px}.db-chip{padding:7px 9px}}
 </style>
+<link rel="stylesheet" href="theme.css">
 </head>
 <body>
 <header>
@@ -68,5 +69,6 @@ filterGroups.addEventListener('click',e=>{const h=e.target.closest('.db-filter-h
 document.getElementById('clearFilters').addEventListener('click',()=>{Object.keys(filterValues).forEach(k=>filterValues[k]=[]);updateFilterUI();applyFilters();});
 searchInput.addEventListener('input',()=>applyFilters());searchToggle.addEventListener('click',()=>{const opening=searchInput.hidden;searchInput.hidden=!opening;searchToggle.setAttribute('aria-expanded',String(opening));if(opening)searchInput.focus();else{searchInput.value='';applyFilters();}});filterGroups.addEventListener('input',e=>{if(e.target.matches('.db-filter-search')){const q=e.target.value.trim().toLocaleLowerCase();e.target.parentElement.querySelectorAll('.db-chip').forEach(chip=>{chip.hidden=!chip.textContent.toLocaleLowerCase().includes(q);});}});pagination.addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(!b||b.disabled)return;currentPage=Number(b.dataset.page);renderCards();document.querySelector('.panel').scrollIntoView({behavior:'smooth',block:'start'});});loadDatabase();
 </script>
+<script src="theme.js" defer></script>
 </body>
 </html>
