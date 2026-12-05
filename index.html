@@ -21,6 +21,7 @@
   --pink:#f472b6;
 }
 * {box-sizing:border-box}
+html {overflow-y:scroll}
 body {
   margin:0;
   background:radial-gradient(ellipse at 50% -20%,#20234b 0%,var(--bg) 55%);
@@ -50,7 +51,7 @@ header {
   -webkit-background-clip:text;
   color:transparent;
 }
-nav {display:flex;justify-self:center;gap:27px;color:#aab3d0;font-size:13px}
+nav {display:flex;justify-self:center;gap:27px;color:#aab3d0;font-size:15px}
 nav a:hover {color:white}
 .search {
   justify-self:end;
@@ -200,7 +201,7 @@ footer {
   padding:25px;
 }
 @media(max-width:900px) {
-  nav {gap:14px}
+  nav {gap:14px;font-size:15px}
   .anime-grid {grid-template-columns:repeat(4,minmax(0,1fr))}
   .year-grid {grid-template-columns:repeat(4,1fr)}
 }
