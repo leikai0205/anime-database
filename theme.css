@@ -1,0 +1,15 @@
+:root{--theme-accent:#a78bfa;--theme-accent-rgb:167,139,250;--theme-accent-soft:rgba(var(--theme-accent-rgb),.14)}
+.theme-dock{position:fixed;left:18px;bottom:18px;z-index:1000;font-family:inherit}
+.theme-toggle{display:flex;align-items:center;gap:9px;padding:10px 14px;border:1px solid rgba(var(--theme-accent-rgb),.48);border-radius:999px;background:rgba(16,22,41,.94);color:#edf0ff;box-shadow:0 8px 28px rgba(0,0,0,.35);backdrop-filter:blur(14px);font:inherit;font-size:12px;cursor:pointer}
+.theme-toggle:hover{border-color:var(--theme-accent);background:#1a2038}
+.theme-toggle .theme-dot{width:12px;height:12px;border-radius:50%;background:var(--theme-accent);box-shadow:0 0 12px var(--theme-accent)}
+.theme-menu{position:absolute;left:0;bottom:calc(100% + 10px);width:205px;padding:13px;border:1px solid rgba(var(--theme-accent-rgb),.35);border-radius:14px;background:rgba(13,19,36,.97);box-shadow:0 14px 40px rgba(0,0,0,.45);backdrop-filter:blur(18px);display:none;grid-template-columns:1fr 1fr;gap:7px}
+.theme-dock.open .theme-menu{display:grid}
+.theme-menu-title{grid-column:1/-1;color:#edf0ff;font-size:12px;font-weight:700;padding:1px 3px 5px}
+.theme-option{display:flex;align-items:center;gap:7px;padding:8px 7px;border:1px solid rgba(142,160,255,.14);border-radius:8px;background:rgba(255,255,255,.035);color:#dce2f5;font:inherit;font-size:11px;cursor:pointer}
+.theme-option:hover,.theme-option[aria-pressed=true]{border-color:var(--theme-accent);background:var(--theme-accent-soft)}
+.theme-swatch{width:11px;height:11px;flex:none;border-radius:50%;background:var(--swatch)}
+:where(a,button,.chip,.watch-filter,.season,.anime-card,.series-card,.db-filter-group,.info,.panel):focus-visible{outline:2px solid var(--theme-accent);outline-offset:2px}
+:where(.chip.active,.watch-filter.active,.season.active,.db-filter-heading:hover){border-color:var(--theme-accent)!important}
+:where(.search:focus,.field:focus,.select:focus,.watch-status:focus){border-color:var(--theme-accent)!important}
+@media(max-width:600px){.theme-dock{left:10px;bottom:10px}.theme-toggle{padding:9px 12px}.theme-menu{width:190px}}
