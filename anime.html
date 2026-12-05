@@ -144,17 +144,18 @@ function renderDetail(anime, relations, allAnime){
     '<section class="panel detail-section"><h2 class="section-title">系列作品</h2>'+
       (related.length?'<div class="detail-series">'+related.map(item=>'<a class="series-card" href="anime.html?id='+encodeURIComponent(textValue(item.anime_id))+'">'+(textValue(item['圖片網址'])?'<img src="'+escapeHtml(item['圖片網址'])+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'<div class="poster">✦</div>')+'<div class="series-name">'+escapeHtml(textValue(item['中文名稱'])||textValue(item['日文名稱'])||'未命名作品')+'</div><div class="series-meta">'+escapeHtml(textValue(item['所屬年份']))+'</div></a>').join('')+'</div>':'<div class="empty">目前尚未建立這部作品的系列關聯資料。</div>')+
     '</section>'+
-    (Number(anime['總集數'])>0?'<section class="panel episode-section"><h2 class="section-title">集數紀錄</h2><p class="detail-jp">點選你最後看到的集數，系統會自動記住，下次開啟仍會保留。</p><div id="episodeGrid" class="episode-grid"></div><div class="episode-legend"><span><i style="background:#3b82f6"></i>目前已播出</span><span><i style="background:#4ade80"></i>我的最後觀看紀錄</span></div></section>':'');
+    (Math.max(Number(anime['總集數'])||0,Number(anime['已播出集數'])||0)>0?'<section class="panel episode-section"><h2 class="section-title">集數紀錄</h2><p class="detail-jp">點選你最後看到的集數，系統會自動記住，下次開啟仍會保留。</p><div id="episodeGrid" class="episode-grid"></div><div class="episode-legend"><span><i style="background:#3b82f6"></i>目前已播出</span><span><i style="background:#4ade80"></i>我的最後觀看紀錄</span></div></section>':'');
   document.getElementById('detailHeadingActions').innerHTML='<button id="watchlistButton" class="detail-action" type="button">'+(existing?'✓ 已加入我的追番':'＋ 加入我的追番')+'</button><a class="detail-action secondary" href="database.html">返回動漫資料庫</a>';
   const totalEpisodes=Math.max(0,Math.floor(Number(anime['總集數'])||0));
-  const airedEpisodes=Math.max(0,Math.min(totalEpisodes,Math.floor(Number(anime['已播出集數'])||0)));
-  if(totalEpisodes>0){
+  const airedEpisodes=Math.max(0,Math.floor(Number(anime['已播出集數'])||0));
+  const episodeCount=Math.max(totalEpisodes,airedEpisodes);
+  if(episodeCount>0){
     const progress=readEpisodeProgress();
-    const lastWatched=Math.max(0,Math.min(totalEpisodes,Number(progress[anime.anime_id])||0));
+    const lastWatched=Math.max(0,Math.min(episodeCount,Number(progress[anime.anime_id])||0));
     const grid=document.getElementById('episodeGrid');
     function renderEpisodeButtons(){
       const current=Number(readEpisodeProgress()[anime.anime_id])||0;
-      grid.innerHTML=Array.from({length:totalEpisodes},(_,index)=>{
+      grid.innerHTML=Array.from({length:episodeCount},(_,index)=>{
         const episode=index+1;
         const classes=['episode-button'];
         if(episode<=airedEpisodes) classes.push('is-aired');
