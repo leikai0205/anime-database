@@ -105,20 +105,21 @@ main {max-width:1400px;margin:auto;padding:38px 5% 70px}
 .week {
   display:grid;
   grid-template-columns:repeat(7,minmax(0,1fr));
-  gap:10px;
+  gap:6px;
 }
 .day {
   background:var(--panel);
   border:1px solid var(--line);
-  border-radius:13px;
-  padding:15px 8px;
+  border-radius:9px;
+  padding:8px 3px;
   text-align:center;
   color:#aab3d0;
-  font-size:12px;
+  font-size:11px;
+  white-space:nowrap;
   cursor:pointer;
   transition:.2s;
 }
-.day strong {display:block;font-size:17px;color:white;margin-top:5px}
+.day strong {display:inline;font-size:11px;color:white;margin:0 0 0 3px}
 .day.active,.day:hover {
   border-color:#9b8afb;
   background:linear-gradient(145deg,#29264f,#17213b);
@@ -213,8 +214,9 @@ footer {
   .hero p {font-size:12px;line-height:1.7}
   .section {margin-top:36px}
   .section-title {font-size:18px}
-  .week {display:flex;overflow-x:auto;padding-bottom:7px}
-  .day {min-width:65px}
+  .week {display:flex;gap:4px;overflow-x:auto;padding-bottom:5px}
+  .day {flex:1;min-width:0;padding:7px 1px;font-size:10px;border-radius:8px}
+  .day strong {font-size:9px;margin-left:2px}
   .anime-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
   .anime-name {font-size:12px}
   .year-grid {grid-template-columns:repeat(3,1fr)}
