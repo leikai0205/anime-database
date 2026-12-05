@@ -22,7 +22,7 @@
 .detail-classification{margin-top:14px}
 .detail-classification-label{font-size:12px;color:#c4b5fd;margin-bottom:8px;font-weight:700}
 .detail-jp{color:var(--muted);font-size:14px;line-height:1.7}
-.detail-info{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:20px;padding:13px 8px;background:linear-gradient(125deg,rgba(21,29,52,.92),rgba(16,22,41,.78));border:1px solid var(--line);border-radius:14px}
+.detail-info{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin-top:20px;padding:13px 8px;background:linear-gradient(125deg,rgba(21,29,52,.92),rgba(16,22,41,.78));border:1px solid var(--line);border-radius:14px}
 .detail-info .info{min-width:0;overflow-wrap:anywhere;background:transparent;border:0;border-left:3px solid var(--info-accent,#60a5fa);border-radius:0;padding:9px 12px;margin:3px 0}
 .detail-info .info:nth-child(4n+1){--info-accent:#60a5fa}
 .detail-info .info:nth-child(4n+2){--info-accent:#f472b6}
@@ -31,7 +31,15 @@
 .detail-info .info small{display:block;color:var(--info-accent);font-size:12px;margin-bottom:6px}
 .detail-info .info{color:#edf0ff;font-size:15px;font-weight:600}
 .detail-tags{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
-.detail-tags .chip{cursor:default}
+.detail-tags .chip{cursor:default;border:1px solid transparent;padding:7px 11px;border-radius:9px;font-size:12px;font-weight:600}
+.detail-tags .chip:nth-child(8n+1){background:rgba(248,113,113,.15);border-color:rgba(248,113,113,.42);color:#fca5a5}
+.detail-tags .chip:nth-child(8n+2){background:rgba(74,222,128,.14);border-color:rgba(74,222,128,.4);color:#86efac}
+.detail-tags .chip:nth-child(8n+3){background:rgba(96,165,250,.15);border-color:rgba(96,165,250,.42);color:#93c5fd}
+.detail-tags .chip:nth-child(8n+4){background:rgba(244,114,182,.15);border-color:rgba(244,114,182,.42);color:#f9a8d4}
+.detail-tags .chip:nth-child(8n+5){background:rgba(250,204,21,.14);border-color:rgba(250,204,21,.4);color:#fde68a}
+.detail-tags .chip:nth-child(8n+6){background:rgba(167,139,250,.15);border-color:rgba(167,139,250,.42);color:#c4b5fd}
+.detail-tags .chip:nth-child(8n+7){background:rgba(45,212,191,.14);border-color:rgba(45,212,191,.4);color:#5eead4}
+.detail-tags .chip:nth-child(8n){background:rgba(251,146,60,.14);border-color:rgba(251,146,60,.4);color:#fdba74}
 .detail-actions{display:flex;gap:10px;flex-wrap:wrap;margin:0}
 .detail-heading-row{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:10px 0 0}
 .detail-heading-row .page-title{margin:0}
@@ -52,7 +60,8 @@
 .series-name{font-size:12px;line-height:1.5;margin-top:7px}
 .series-meta{font-size:11px;color:var(--muted);margin-top:3px}
 .detail-loading{margin-top:25px}
-@media(max-width:900px){.detail-layout{grid-template-columns:230px minmax(0,1fr);gap:22px}.detail-info{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1100px){.detail-info{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){.detail-layout{grid-template-columns:230px minmax(0,1fr);gap:22px}.detail-info{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.detail-layout{grid-template-columns:minmax(0,1fr)!important;gap:20px}.detail-poster{max-width:240px}.detail-info{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px 6px}.detail-description-panel{padding:18px}.detail-series{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
@@ -101,14 +110,12 @@ function renderDetail(anime, relations, allAnime){
     ? '<img class="detail-poster" src="'+escapeHtml(image)+'" alt="'+escapeHtml(title)+'" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">'
     : '<div class="poster detail-poster">✦</div>';
   const fields=[
-    ['作品類型',anime['動畫類型']],
     ['首播日期',anime['首播日期']],
     ['總集數',anime['總集數']?anime['總集數']+' 集':'未公布'],
     ['已播出集數',anime['已播出集數']?anime['已播出集數']+' 集':'尚無資料'],
     ['播出狀態',anime['播出狀態']],
-    ['製作公司',anime['製作公司']],
     ['所屬年份',anime['所屬年份']],
-    ['所屬季度',anime['所屬季度']]
+    ['製作公司',anime['製作公司']]
   ];
   detailRoot.className='';
   document.getElementById('detailChineseTitle').textContent=title;
