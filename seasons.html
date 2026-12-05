@@ -9,14 +9,19 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="pages.css">
 <style>
-.season-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0}
-.season-toolbar select{min-width:130px}
-.season-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.season{border:1px solid var(--line,#303744);border-radius:12px;background:var(--panel,#171d27);color:inherit;padding:16px 12px;text-align:center;cursor:pointer;display:flex;flex-direction:column;gap:5px;transition:.18s}
+.season-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;overflow-x:auto;margin:18px 0;white-space:nowrap}
+.season-toolbar select{min-width:105px;width:105px}
+.season-toolbar .section-title{font-size:16px;white-space:nowrap;margin:0}
+.season-toolbar label{white-space:nowrap}
+.season-grid{display:flex;align-items:center;gap:8px;flex:1;min-width:max-content}
+.season{border:1px solid var(--line,#303744);border-radius:10px;background:var(--panel,#171d27);color:inherit;padding:9px 12px;text-align:center;cursor:pointer;display:flex;flex-direction:row;align-items:center;gap:5px;white-space:nowrap;transition:.18s}
 .season:hover{border-color:var(--accent,#8b9cff);transform:translateY(-2px)}
 .season.active{border-color:var(--accent,#8b9cff);background:rgba(116,133,255,.13)}
 .season:disabled{opacity:.32;cursor:not-allowed;transform:none}
-.season b{font-size:16px}.season span{font-size:12px;color:var(--muted,#9aa4b2)}
+.season b{font-size:14px}.season span{font-size:12px;color:var(--muted,#9aa4b2)}
+.season-intro{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0}
+.season-intro .lead{margin:0}
+.season-intro .eyebrow{font-size:10px;letter-spacing:1.4px;opacity:.7}
 .season-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:28px 0 16px}
 .season-heading h2{margin:0}.result-count{font-size:13px;color:var(--muted,#9aa4b2)}
 .anime-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
@@ -43,17 +48,20 @@
 <nav><a href="index.html">首頁</a><a href="database.html">動漫資料庫</a><a href="seasons.html">季度新番</a><a href="seasons.html#years">年份索引</a><a href="watchlist.html">我的追番</a></nav>
 </header>
 <main class="wrap" id="years">
-<div class="eyebrow">SEASON & YEAR INDEX</div>
-<h1 class="page-title">季度新番與年份索引</h1>
+<div class="season-intro">
 <p class="lead">依照年份與季度瀏覽新番，也能回頭尋找歷年的動畫作品。</p>
+<span class="eyebrow">SEASON & YEAR INDEX</span>
+</div>
 <section class="panel" style="margin-top:28px">
+<div class="season-toolbar">
 <h2 class="section-title">選擇季度</h2>
-<div class="season-toolbar"><label for="seasonYear">年份</label><select class="select" id="seasonYear"></select></div>
+<label for="seasonYear">年份</label><select class="select" id="seasonYear"></select>
 <div class="season-grid" id="seasonButtons">
 <button class="season" data-month="01" type="button"><b>冬季</b><span>01 月</span></button>
 <button class="season" data-month="04" type="button"><b>春季</b><span>04 月</span></button>
 <button class="season" data-month="07" type="button"><b>夏季</b><span>07 月</span></button>
 <button class="season" data-month="10" type="button"><b>秋季</b><span>10 月</span></button>
+</div>
 </div>
 <div class="season-heading"><h2 class="section-title" id="seasonTitle">季度作品</h2><span class="result-count" id="seasonCount"></span></div>
 <div id="seasonResults" class="anime-grid"><div class="season-empty">正在載入季度資料…</div></div>
