@@ -506,11 +506,17 @@ function renderWeeklyDay(dayNumber) {
     meta.className = 'anime-meta';
     const timeLine = document.createElement('div');
     timeLine.className = 'anime-meta-time';
-    timeLine.textContent = String(row['播出時間'] || '').trim() || '播出時間未定';
+    const weekdayLabels = {
+      '星期一':'MON','星期二':'TUE','星期三':'WED','星期四':'THU',
+      '星期五':'FRI','星期六':'SAT','星期日':'SUN'
+    };
+    const weekdayLabel = weekdayLabels[String(row['播出星期'] || '').trim()] || '';
+    const timeValue = String(row['播出時間'] || '').trim();
+    timeLine.textContent = [weekdayLabel, timeValue].filter(Boolean).join(' ') || '播出時間未定';
     meta.appendChild(timeLine);
 
     const episodeValue = String(anime['已播出集數'] || row['播出集數'] || '').trim();
-    const episodeLabel = /^\\d+(?:\\.\\d+)?$/.test(episodeValue)
+    const episodeLabel = /^\d+(?:\.\d+)?$/.test(episodeValue)
       ? '第' + episodeValue + '集'
       : episodeValue;
     const detailParts = [];
