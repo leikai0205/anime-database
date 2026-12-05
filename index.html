@@ -136,7 +136,7 @@ main {max-width:1400px;margin:auto;padding:38px 5% 70px}
   box-shadow:0 8px 28px rgba(139,92,246,.2);
 }
 .anime-name {font-size:13px;font-weight:600;margin-top:10px;line-height:1.5}
-.anime-meta {font-size:11px;color:var(--muted);margin-top:4px}
+.anime-meta {font-size:11px;color:var(--muted);margin-top:4px}\n.anime-meta-time {color:var(--muted)}\n.anime-meta-detail {color:var(--theme-accent);font-weight:600}
 .anime-meta .cross-season-tag {color:var(--theme-accent);font-weight:600}
 .year-grid {
   display:grid;
@@ -504,16 +504,23 @@ function renderWeeklyDay(dayNumber) {
 
     const meta = document.createElement('div');
     meta.className = 'anime-meta';
-    const episodeValue = String(row['播出集數'] || '').trim();
+    const timeLine = document.createElement('div');
+    timeLine.className = 'anime-meta-time';
+    timeLine.textContent = String(row['播出時間'] || '').trim() || '播出時間未定';
+    meta.appendChild(timeLine);
+
+    const episodeValue = String(anime['已播出集數'] || row['播出集數'] || '').trim();
     const episodeLabel = /^\\d+(?:\\.\\d+)?$/.test(episodeValue)
       ? '第' + episodeValue + '集'
       : episodeValue;
-    meta.textContent = [row['播出時間'], episodeLabel].filter(Boolean).join(' · ') || '播出時間未定';
-    if (String(row['跨季標記'] || '').trim() === '跨季') {
-      const crossSeason = document.createElement('span');
-      crossSeason.className = 'cross-season-tag';
-      crossSeason.textContent = ' · 跨季';
-      meta.appendChild(crossSeason);
+    const detailParts = [];
+    if (episodeLabel) detailParts.push(episodeLabel);
+    if (String(row['跨季標記'] || '').trim() === '跨季') detailParts.push('跨季');
+    if (detailParts.length) {
+      const detailLine = document.createElement('div');
+      detailLine.className = 'anime-meta-detail';
+      detailLine.textContent = detailParts.join(' · ');
+      meta.appendChild(detailLine);
     }
 
     card.append(poster, name, meta);
