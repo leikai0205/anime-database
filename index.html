@@ -136,7 +136,7 @@ main {max-width:1400px;margin:auto;padding:38px 5% 70px}
   box-shadow:0 8px 28px rgba(139,92,246,.2);
 }
 .anime-name {font-size:13px;font-weight:600;margin-top:10px;line-height:1.5}
-.anime-meta {font-size:11px;color:var(--muted);margin-top:6px;display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+.anime-meta {font-size:11px;color:var(--muted);margin-top:6px;display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:5px}
 .anime-meta-time,.anime-meta-detail {display:inline-flex;align-items:center;width:max-content;max-width:100%;padding:5px 9px;border-radius:9px;font-size:11px;font-weight:600;line-height:1.4}
 .anime-meta-time {background:rgba(74,222,128,.14);border:1px solid rgba(74,222,128,.4);color:#86efac}
 .anime-meta-detail {background:rgba(244,114,182,.15);border:1px solid rgba(244,114,182,.42);color:#f9a8d4}
@@ -506,14 +506,14 @@ function renderWeeklyDay(dayNumber) {
 
     const meta = document.createElement('div');
     meta.className = 'anime-meta';
-    const timeLine = document.createElement('div');
-    timeLine.className = 'anime-meta-time';
     const weekdayLabels = {
       '星期一':'MON','星期二':'TUE','星期三':'WED','星期四':'THU',
       '星期五':'FRI','星期六':'SAT','星期日':'SUN'
     };
     const weekdayLabel = weekdayLabels[String(row['播出星期'] || '').trim()] || '';
     const timeValue = String(row['播出時間'] || '').trim();
+    const timeLine = document.createElement('div');
+    timeLine.className = 'anime-meta-time';
     timeLine.textContent = [weekdayLabel, timeValue].filter(Boolean).join(' ') || '播出時間未定';
     meta.appendChild(timeLine);
 
