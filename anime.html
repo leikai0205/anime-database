@@ -60,6 +60,17 @@
 .series-name{font-size:12px;line-height:1.5;margin-top:7px}
 .series-meta{font-size:11px;color:var(--muted);margin-top:3px}
 .detail-loading{margin-top:25px}
+.episode-section{margin-top:20px}
+.episode-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:9px;margin-top:14px}
+.episode-button{min-width:0;padding:11px 5px;border-radius:9px;border:1px solid rgba(148,163,184,.25);background:rgba(30,41,59,.65);color:#dbe4f5;font:inherit;font-size:13px;cursor:pointer;transition:.16s}
+.episode-button:hover{transform:translateY(-2px);border-color:#a5b4fc}
+.episode-button.is-aired{background:rgba(59,130,246,.2);border-color:rgba(96,165,250,.65);color:#93c5fd}
+.episode-button.is-last-watched{background:rgba(74,222,128,.2);border:1px solid #4ade80;color:#86efac;box-shadow:0 0 12px rgba(74,222,128,.16)}
+.episode-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:12px}
+.episode-legend span{display:flex;align-items:center;gap:6px}
+.episode-legend i{width:9px;height:9px;border-radius:3px;display:inline-block}
+@media(max-width:900px){.episode-grid{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@media(max-width:700px){.episode-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.episode-button{padding:10px 3px}}
 @media(max-width:1100px){.detail-info{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:900px){.detail-layout{grid-template-columns:230px minmax(0,1fr);gap:22px}.detail-info{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.detail-layout{grid-template-columns:minmax(0,1fr)!important;gap:20px}.detail-poster{max-width:240px}.detail-info{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px 6px}.detail-description-panel{padding:18px}.detail-series{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -83,6 +94,7 @@
 <footer>ANIME ARCHIVE · YOUR PERSONAL ANIME DATABASE</footer>
 <script>
 const WATCHLIST_KEY = 'animeArchiveWatchlist';
+const PROGRESS_KEY = 'animeArchiveEpisodeProgress';
 const detailRoot = document.getElementById('detailContent');
 
 function textValue(value){return String(value ?? '').trim();}
@@ -94,6 +106,8 @@ function readWatchlist(){
   catch(error){ return []; }
 }
 function saveWatchlist(items){localStorage.setItem(WATCHLIST_KEY,JSON.stringify(items));}
+function readEpisodeProgress(){try{const value=JSON.parse(localStorage.getItem(PROGRESS_KEY)||'{}');return value&&typeof value==='object'?value:{ };}catch(error){return {};}}
+function saveEpisodeProgress(value){localStorage.setItem(PROGRESS_KEY,JSON.stringify(value));}
 function renderDetail(anime, relations, allAnime){
   const title=textValue(anime['中文名稱'])||textValue(anime['日文名稱'])||'未命名作品';
   const japanese=textValue(anime['日文名稱']);
@@ -129,8 +143,35 @@ function renderDetail(anime, relations, allAnime){
       '</div></div>'+
     '<section class="panel detail-section"><h2 class="section-title">系列作品</h2>'+
       (related.length?'<div class="detail-series">'+related.map(item=>'<a class="series-card" href="anime.html?id='+encodeURIComponent(textValue(item.anime_id))+'">'+(textValue(item['圖片網址'])?'<img src="'+escapeHtml(item['圖片網址'])+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'<div class="poster">✦</div>')+'<div class="series-name">'+escapeHtml(textValue(item['中文名稱'])||textValue(item['日文名稱'])||'未命名作品')+'</div><div class="series-meta">'+escapeHtml(textValue(item['所屬年份']))+'</div></a>').join('')+'</div>':'<div class="empty">目前尚未建立這部作品的系列關聯資料。</div>')+
-    '</section>';
+    '</section>'+
+    (Number(anime['總集數'])>0?'<section class="panel episode-section"><h2 class="section-title">集數紀錄</h2><p class="detail-jp">點選你最後看到的集數，系統會自動記住，下次開啟仍會保留。</p><div id="episodeGrid" class="episode-grid"></div><div class="episode-legend"><span><i style="background:#3b82f6"></i>目前已播出</span><span><i style="background:#4ade80"></i>我的最後觀看紀錄</span></div></section>':'');
   document.getElementById('detailHeadingActions').innerHTML='<button id="watchlistButton" class="detail-action" type="button">'+(existing?'✓ 已加入我的追番':'＋ 加入我的追番')+'</button><a class="detail-action secondary" href="database.html">返回動漫資料庫</a>';
+  const totalEpisodes=Math.max(0,Math.floor(Number(anime['總集數'])||0));
+  const airedEpisodes=Math.max(0,Math.min(totalEpisodes,Math.floor(Number(anime['已播出集數'])||0)));
+  if(totalEpisodes>0){
+    const progress=readEpisodeProgress();
+    const lastWatched=Math.max(0,Math.min(totalEpisodes,Number(progress[anime.anime_id])||0));
+    const grid=document.getElementById('episodeGrid');
+    function renderEpisodeButtons(){
+      const current=Number(readEpisodeProgress()[anime.anime_id])||0;
+      grid.innerHTML=Array.from({length:totalEpisodes},(_,index)=>{
+        const episode=index+1;
+        const classes=['episode-button'];
+        if(episode<=airedEpisodes) classes.push('is-aired');
+        if(episode===current) classes.push('is-last-watched');
+        return '<button type="button" class="'+classes.join(' ')+'" data-episode="'+episode+'" aria-label="記錄看到第'+episode+'集">第'+episode+'集</button>';
+      }).join('');
+    }
+    renderEpisodeButtons();
+    grid.addEventListener('click',event=>{
+      const button=event.target.closest('[data-episode]');
+      if(!button)return;
+      const progress=readEpisodeProgress();
+      progress[anime.anime_id]=Number(button.dataset.episode);
+      saveEpisodeProgress(progress);
+      renderEpisodeButtons();
+    });
+  }
   document.getElementById('watchlistButton').addEventListener('click',()=>{
     const list=readWatchlist();
     const index=list.findIndex(item=>item.anime_id===anime.anime_id);
