@@ -136,8 +136,10 @@ main {max-width:1400px;margin:auto;padding:38px 5% 70px}
   box-shadow:0 8px 28px rgba(139,92,246,.2);
 }
 .anime-name {font-size:13px;font-weight:600;margin-top:10px;line-height:1.5}
-.anime-meta {font-size:11px;color:var(--muted);margin-top:4px}\n.anime-meta-time {color:var(--muted)}\n.anime-meta-detail {color:var(--theme-accent);font-weight:600}
-.anime-meta .cross-season-tag {color:var(--theme-accent);font-weight:600}
+.anime-meta {font-size:11px;color:var(--muted);margin-top:6px;display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+.anime-meta-time,.anime-meta-detail {display:inline-flex;align-items:center;width:max-content;max-width:100%;padding:5px 9px;border-radius:9px;font-size:11px;font-weight:600;line-height:1.4}
+.anime-meta-time {background:rgba(74,222,128,.14);border:1px solid rgba(74,222,128,.4);color:#86efac}
+.anime-meta-detail {background:rgba(244,114,182,.15);border:1px solid rgba(244,114,182,.42);color:#f9a8d4}
 .year-grid {
   display:grid;
   grid-template-columns:repeat(6,1fr);
