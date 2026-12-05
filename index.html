@@ -509,7 +509,7 @@ function renderWeeklyDay(dayNumber) {
       ? '第' + episodeValue + '集'
       : episodeValue;
     meta.textContent = [row['播出時間'], episodeLabel].filter(Boolean).join(' · ') || '播出時間未定';
-    if (String(row['跨季標記'] || '').trim()) {
+    if (String(row['跨季標記'] || '').trim() === '跨季') {
       const crossSeason = document.createElement('span');
       crossSeason.className = 'cross-season-tag';
       crossSeason.textContent = ' · 跨季';
