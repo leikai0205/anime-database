@@ -83,7 +83,7 @@ function setupSeasonPicker(defaultSeason){
  const target=availableSeasons.includes(defaultSeason)?defaultSeason:availableSeasons[availableSeasons.length-1];
  selectedSeason=target||'';
  select.value=selectedSeason.slice(0,4);
- select.addEventListener('change',()=>chooseSeason(select.value+document.querySelector('.season.active')?.dataset.month||'01'));
+ select.addEventListener('change',()=>{const month=document.querySelector('.season.active')?.dataset.month;const candidates=availableSeasons.filter(s=>s.startsWith(select.value));const next=candidates.includes(select.value+month)?select.value+month:candidates[0];if(next)chooseSeason(next);else{selectedSeason='';updateSeasonButtons();$('seasonTitle').textContent=select.value+' 年';$('seasonCount').textContent='';$('seasonResults').innerHTML='<div class="season-empty">這一年目前沒有季度資料。</div>';}});
  document.querySelectorAll('.season').forEach(btn=>btn.addEventListener('click',()=>chooseSeason(select.value+btn.dataset.month)));
  updateSeasonButtons();
 }
