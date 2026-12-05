@@ -1,1 +1,191 @@
-<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>動漫資料庫｜ANIME ARCHIVE</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="pages.css"></head><body><header><a class="logo" href="index.html">ANIME ARCHIVE</a><nav><a href="index.html">首頁</a><a href="database.html">動漫資料庫</a><a href="seasons.html">季度新番</a><a href="seasons.html#years">年份索引</a><a href="watchlist.html">我的追番</a></nav></header><main class="wrap"><div class="eyebrow">ANIME LIBRARY</div><h1 class="page-title">動漫資料庫</h1><p class="lead">探索從 1968 年至今的動畫作品。之後會接入完整動漫總表，支援標題搜尋與條件篩選。</p><div class="toolbar"><input class="field" placeholder="輸入作品名稱、日文名稱或關鍵字"><select class="select"><option>全部年份</option><option>2026</option><option>2025</option><option>2024</option></select><select class="select"><option>全部類型</option><option>TV</option><option>劇場版</option><option>OVA</option><option>ONA</option></select></div><div class="panel"><h2 class="section-title">所有作品</h2><div class="empty">動漫資料尚未連接。<br>完成資料串接後，這裡會顯示作品封面、名稱、年份與類型。</div></div></main><footer>ANIME ARCHIVE · YOUR PERSONAL ANIME DATABASE</footer></body></html>
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>動漫資料庫｜ANIME ARCHIVE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="pages.css">
+<style>
+.db-toolbar{display:grid;grid-template-columns:minmax(220px,1fr) 180px 180px;gap:12px;margin:25px 0 18px}
+.db-toolbar .field,.db-toolbar .select{width:100%;min-width:0}
+.db-summary{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 18px;color:var(--muted);font-size:12px}
+.db-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:20px 15px}
+.db-card{min-width:0;display:block}
+.db-poster{position:relative;aspect-ratio:3/4;overflow:hidden;border-radius:11px;border:1px solid var(--line);background:linear-gradient(145deg,#25264b,#12192d,#322044)}
+.db-poster img{width:100%;height:100%;display:block;object-fit:cover;transition:transform .25s}
+.db-card:hover .db-poster img{transform:scale(1.045)}
+.db-poster.no-image{display:grid;place-items:center;color:var(--purple);font-size:36px}
+.db-card-name{font-size:13px;font-weight:600;line-height:1.5;margin-top:9px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:39px}
+.db-card-meta{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.5}
+.db-pagination{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-top:28px}
+.db-page-btn{border:1px solid var(--line);background:#151c31;color:#c4cbe2;border-radius:8px;padding:8px 12px;cursor:pointer;font:inherit;font-size:12px}
+.db-page-btn:hover,.db-page-btn.active{border-color:var(--purple);background:#282448;color:#fff}
+.db-page-btn:disabled{opacity:.35;cursor:not-allowed}
+.db-status{grid-column:1/-1}
+@media(max-width:1000px){.db-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:800px){.db-toolbar{grid-template-columns:1fr 1fr}.db-toolbar .field{grid-column:1/-1}.db-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:560px){.db-toolbar{grid-template-columns:1fr}.db-toolbar .field{grid-column:auto}.db-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 11px}.db-card-name{font-size:12px}.db-summary{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header>
+<a class="logo" href="index.html">ANIME ARCHIVE</a>
+<nav>
+<a href="index.html">首頁</a>
+<a class="active" href="database.html">動漫資料庫</a>
+<a href="seasons.html">季度新番</a>
+<a href="seasons.html#years">年份索引</a>
+<a href="watchlist.html">我的追番</a>
+</nav>
+</header>
+<main class="wrap">
+<div class="eyebrow">ANIME LIBRARY</div>
+<h1 class="page-title">動漫資料庫</h1>
+<p class="lead">探索從 1968 年至今的動畫作品。可依作品名稱、年份與動畫類型查找。</p>
+<div class="db-toolbar">
+<input id="searchInput" class="field" type="search" placeholder="搜尋中文名稱、日文名稱或關鍵字…" autocomplete="off">
+<select id="yearSelect" class="select"><option value="">全部年份</option></select>
+<select id="typeSelect" class="select"><option value="">全部類型</option></select>
+</div>
+<div class="panel">
+<div class="db-summary"><span id="resultCount">正在讀取動漫資料…</span><span id="pageInfo"></span></div>
+<div id="animeGrid" class="db-grid"><div class="empty db-status">正在載入動漫資料，請稍候…</div></div>
+<div id="pagination" class="db-pagination"></div>
+</div>
+</main>
+<footer>ANIME ARCHIVE · YOUR PERSONAL ANIME DATABASE</footer>
+<script>
+const PAGE_SIZE = 48;
+let allAnime = [];
+let filteredAnime = [];
+let currentPage = 1;
+const searchInput = document.getElementById('searchInput');
+const yearSelect = document.getElementById('yearSelect');
+const typeSelect = document.getElementById('typeSelect');
+const animeGrid = document.getElementById('animeGrid');
+const resultCount = document.getElementById('resultCount');
+const pageInfo = document.getElementById('pageInfo');
+const pagination = document.getElementById('pagination');
+
+function safeText(value) {
+  return String(value || '').trim();
+}
+
+function animeSearchText(anime) {
+  return [
+    anime['中文名稱'], anime['日文名稱'], anime['其他名稱'],
+    anime['製作公司'], anime['題材標籤'], anime['作品簡介']
+  ].map(safeText).join(' ').toLocaleLowerCase();
+}
+
+function renderCards() {
+  const total = filteredAnime.length;
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  currentPage = Math.min(currentPage, pages);
+  const start = (currentPage - 1) * PAGE_SIZE;
+  const items = filteredAnime.slice(start, start + PAGE_SIZE);
+
+  resultCount.textContent = '找到 ' + total.toLocaleString('zh-TW') + ' 部作品';
+  pageInfo.textContent = total ? '第 ' + currentPage + ' / ' + pages + ' 頁' : '';
+
+  if (!items.length) {
+    animeGrid.innerHTML = '<div class="empty db-status">找不到符合條件的作品，試試其他關鍵字或篩選條件。</div>';
+    pagination.innerHTML = '';
+    return;
+  }
+
+  animeGrid.innerHTML = items.map(anime => {
+    const id = encodeURIComponent(safeText(anime['anime_id']));
+    const title = safeText(anime['中文名稱']) || safeText(anime['日文名稱']) || '未命名作品';
+    const image = safeText(anime['圖片網址']);
+    const year = safeText(anime['所屬年份']);
+    const type = safeText(anime['動畫類型']);
+    const status = safeText(anime['播出狀態']);
+    const meta = [year, type, status].filter(Boolean).join(' · ');
+    const poster = image
+      ? '<div class="db-poster"><img src="' + image.replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '" alt="" loading="lazy" onerror="this.parentElement.classList.add(\'no-image\');this.remove();"></div>'
+      : '<div class="db-poster no-image">✦</div>';
+    return '<a class="db-card" href="anime.html?id=' + id + '">' + poster +
+      '<div class="db-card-name" title="' + title.replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '">' + title.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</div>' +
+      '<div class="db-card-meta">' + (meta || '動畫作品') + '</div></a>';
+  }).join('');
+
+  const buttons = [];
+  buttons.push('<button class="db-page-btn" data-page="' + (currentPage - 1) + '"' + (currentPage === 1 ? ' disabled' : '') + '>上一頁</button>');
+  let first = Math.max(1, currentPage - 2);
+  let last = Math.min(pages, first + 4);
+  first = Math.max(1, last - 4);
+  for (let p = first; p <= last; p++) {
+    buttons.push('<button class="db-page-btn' + (p === currentPage ? ' active' : '') + '" data-page="' + p + '">' + p + '</button>');
+  }
+  buttons.push('<button class="db-page-btn" data-page="' + (currentPage + 1) + '"' + (currentPage === pages ? ' disabled' : '') + '>下一頁</button>');
+  pagination.innerHTML = buttons.join('');
+}
+
+function applyFilters(resetPage = true) {
+  const keyword = searchInput.value.trim().toLocaleLowerCase();
+  const year = yearSelect.value;
+  const type = typeSelect.value;
+  filteredAnime = allAnime.filter(anime => {
+    if (year && safeText(anime['所屬年份']) !== year) return false;
+    if (type && safeText(anime['動畫類型']) !== type) return false;
+    if (keyword && !animeSearchText(anime).includes(keyword)) return false;
+    return true;
+  });
+  if (resetPage) currentPage = 1;
+  renderCards();
+}
+
+async function loadDatabase() {
+  try {
+    const indexResponse = await fetch('data/years.json');
+    if (!indexResponse.ok) throw new Error('年度索引讀取失敗（HTTP ' + indexResponse.status + '）');
+    const indexData = await indexResponse.json();
+    const years = Array.isArray(indexData.years) ? indexData.years : [];
+    yearSelect.innerHTML = '<option value="">全部年份</option>' + years.map(item =>
+      '<option value="' + item.year + '">' + item.year + ' 年（' + Number(item.count).toLocaleString('zh-TW') + '）</option>'
+    ).join('');
+
+    const datasets = await Promise.all(years.map(async item => {
+      const response = await fetch('data/anime/' + encodeURIComponent(item.year) + '.json');
+      if (!response.ok) throw new Error(item.year + ' 年資料讀取失敗（HTTP ' + response.status + '）');
+      const data = await response.json();
+      if (!Array.isArray(data)) throw new Error(item.year + ' 年資料格式不正確');
+      return data;
+    }));
+    allAnime = datasets.flat();
+
+    const types = [...new Set(allAnime.map(item => safeText(item['動畫類型'])).filter(Boolean))].sort();
+    typeSelect.innerHTML = '<option value="">全部類型</option>' + types.map(type =>
+      '<option value="' + type.replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '">' + type + '</option>'
+    ).join('');
+
+    const params = new URLSearchParams(location.search);
+    if (params.get('q')) searchInput.value = params.get('q');
+    if (params.get('year')) yearSelect.value = params.get('year');
+    applyFilters();
+  } catch (error) {
+    resultCount.textContent = '動漫資料載入失敗';
+    animeGrid.innerHTML = '<div class="empty db-status">資料讀取時發生問題，請重新整理頁面。<br>' + String(error.message || error) + '</div>';
+    console.error('動漫資料庫載入失敗：', error);
+  }
+}
+
+searchInput.addEventListener('input', () => applyFilters());
+yearSelect.addEventListener('change', () => applyFilters());
+typeSelect.addEventListener('change', () => applyFilters());
+pagination.addEventListener('click', event => {
+  const button = event.target.closest('button[data-page]');
+  if (!button || button.disabled) return;
+  currentPage = Number(button.dataset.page);
+  renderCards();
+  document.querySelector('.panel').scrollIntoView({behavior:'smooth', block:'start'});
+});
+
+loadDatabase();
+</script>
+</body>
+</html>
