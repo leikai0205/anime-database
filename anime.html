@@ -161,7 +161,8 @@ function saveVideoPosition(video){
   positions[activeAnimeId+'|'+activeEpisode]=Math.floor(video.currentTime);
   localStorage.setItem(VIDEO_POSITION_KEY,JSON.stringify(positions));
 }
-function restoreVideoPosition(video,status,episode){
+function restoreVideoPosition(video,status,episode,shouldResume){
+  if(!shouldResume)return;
   const saved=Number(readVideoPositions()[activeAnimeId+'|'+episode])||0;
   if(saved>0){
     const apply=()=>{
@@ -310,7 +311,7 @@ function setEpisodeProgress(episode){
   const grid=document.getElementById('episodeGrid');
   if(grid)grid.querySelectorAll('[data-episode]').forEach(button=>button.classList.toggle('is-last-watched',Number(button.dataset.episode)===episode));
 }
-function openEpisodePlayer(episode,autoPlay=true){
+function openEpisodePlayer(episode,autoPlay=true,askResume=false){
   const player=document.getElementById('episodePlayer');
   const video=document.getElementById('episodeVideo');
   const status=document.getElementById('episodePlayerStatus');
@@ -318,6 +319,8 @@ function openEpisodePlayer(episode,autoPlay=true){
   const source=EPISODE_SOURCES[episode];
   if(!player||!video||!status||!title||!source)return false;
   saveVideoPosition(video);
+  const savedPosition=Number(readVideoPositions()[activeAnimeId+'|'+episode])||0;
+  const resumePosition=askResume&&savedPosition>0&&window.confirm('第 '+episode+' 集有上次觀看紀錄（'+formatVideoTime(savedPosition)+'）。要從上次觀看的位置繼續播放嗎？\n選「確定」繼續觀看；選「取消」從頭播放。');
   activeEpisode=episode;
   player.hidden=false;
   updateEpisodeControls();
@@ -332,6 +335,10 @@ function openEpisodePlayer(episode,autoPlay=true){
   video.onpause=()=>saveVideoPosition(video);
   video.onended=()=>{
     saveVideoPosition(video);
+    const finishedKey=activeAnimeId+'|'+activeEpisode;
+    const finishedPositions=readVideoPositions();
+    delete finishedPositions[finishedKey];
+    localStorage.setItem(VIDEO_POSITION_KEY,JSON.stringify(finishedPositions));
     const nextEpisode=activeEpisode+1;
     if(EPISODE_SOURCES[nextEpisode]){
       status.textContent='第 '+activeEpisode+' 集播放完畢，正在接續播放第 '+nextEpisode+' 集…';
@@ -340,7 +347,7 @@ function openEpisodePlayer(episode,autoPlay=true){
       status.textContent='第 '+activeEpisode+' 集播放完畢，目前沒有設定下一集的播放來源。';
     }
   };
-  restoreVideoPosition(video,status,episode);
+  restoreVideoPosition(video,status,episode,resumePosition);
   if(window.Hls&&Hls.isSupported()){
     episodeHlsInstance=new Hls();
     episodeHlsInstance.loadSource(source);
@@ -454,7 +461,7 @@ function renderDetail(anime, relations, allAnime){
       progress[anime.anime_id]=episode;
       saveEpisodeProgress(progress);
       if(EPISODE_SOURCES[episode]){
-        openEpisodePlayer(episode,true);
+        openEpisodePlayer(episode,true,true);
       }else{
         const player=document.getElementById('episodePlayer');
         if(player) player.hidden=true;
