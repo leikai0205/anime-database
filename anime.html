@@ -539,20 +539,37 @@ async function loadDetail(){
     if(!manifestResponse.ok) throw new Error('年度索引讀取失敗');
     const manifest=await manifestResponse.json();
     const years=Array.isArray(manifest.animeYears)?manifest.animeYears:[];
-    const datasets=await Promise.all(years.map(async year=>{
-      const response=await fetch('data/anime/'+encodeURIComponent(year)+'.json',{cache:'no-store'});
+    const dataVersion=encodeURIComponent(manifest.updatedAt||'latest');
+
+    // 年度資料、系列關聯、播放來源同時開始載入，避免逐段等待。
+    // manifest 每次更新時會改變版本參數，確保取得最新資料並允許瀏覽器快取。
+    const animeTask=Promise.all(years.map(async year=>{
+      const response=await fetch(
+        'data/anime/'+encodeURIComponent(year)+'.json?v='+dataVersion
+      );
       if(!response.ok) throw new Error(year+' 年資料讀取失敗');
       const data=await response.json();
       return Array.isArray(data)?data:[];
     }));
+
+    const relationTask=Promise.all([
+      fetch('data/relations/all.json?v='+dataVersion).catch(()=>null),
+      fetch('data/relations/manual.json?v='+dataVersion).catch(()=>null)
+    ]);
+
+    const videoTask=fetch(
+      'data/video-sources.json?v='+dataVersion
+    ).catch(()=>null);
+
+    const [datasets,relationSources,videoResponse]=await Promise.all([
+      animeTask,relationTask,videoTask
+    ]);
+
     const allAnime=datasets.flat();
     const anime=allAnime.find(item=>textValue(item.anime_id)===id);
     if(!anime){detailRoot.textContent='找不到這部作品，可能資料已更新或連結不正確。';return;}
+
     let relations=[];
-    const relationSources=await Promise.all([
-      fetch('data/relations/all.json',{cache:'no-store'}).catch(()=>null),
-      fetch('data/relations/manual.json',{cache:'no-store'}).catch(()=>null)
-    ]);
     for(const response of relationSources){
       if(!response||!response.ok) continue;
       try{
@@ -560,9 +577,9 @@ async function loadDetail(){
         if(Array.isArray(data)) relations.push(...data);
       }catch(error){console.warn('部分系列關聯資料無法讀取',error);}
     }
-    try{
-      const videoResponse=await fetch('data/video-sources.json',{cache:'no-store'});
-      if(videoResponse.ok){
+
+    if(videoResponse&&videoResponse.ok){
+      try{
         const videoData=await videoResponse.json();
         if(videoData&&typeof videoData==='object'&&!Array.isArray(videoData)){
           Object.keys(videoData).forEach(animeId=>{
@@ -575,8 +592,9 @@ async function loadDetail(){
             });
           });
         }
-      }
-    }catch(error){console.warn('播放來源資料讀取失敗',error);}
+      }catch(error){console.warn('播放來源資料讀取失敗',error);}
+    }
+
     document.title=(textValue(anime['中文名稱'])||textValue(anime['日文名稱'])||'作品詳細頁')+'｜ANIME ARCHIVE';
     renderDetail(anime,relations,allAnime);
   }catch(error){
