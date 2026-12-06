@@ -176,14 +176,16 @@ document.addEventListener('keydown',event=>{
   if(event.target.closest('input,textarea,select,button,a,[contenteditable="true"]'))return;
   if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
     event.preventDefault();
+    event.stopImmediatePropagation();
     const delta=event.key==='ArrowRight'?10:-10;
     const duration=Number.isFinite(video.duration)?video.duration:Infinity;
     video.currentTime=Math.max(0,Math.min(duration,video.currentTime+delta));
   }else if(event.code==='Space'&&(event.target===video||event.target.closest('.episode-video-wrap'))){
     event.preventDefault();
+    event.stopImmediatePropagation();
     if(video.paused)video.play().catch(()=>{});else video.pause();
   }
-});
+},true);
 
 function renderDetail(anime, relations, allAnime){
   const title=textValue(anime['中文名稱'])||textValue(anime['日文名稱'])||'未命名作品';
