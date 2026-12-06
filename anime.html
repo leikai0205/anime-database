@@ -84,19 +84,6 @@
 .episode-video{display:block;width:100%;height:100%;object-fit:contain;background:#05070d}
 .episode-player-status{max-width:960px;margin:10px auto 0;color:#9caac6;font-size:12px;line-height:1.7}
 .episode-button.is-playing{background:linear-gradient(135deg,rgba(129,140,248,.3),rgba(99,102,241,.22));border:1px solid #a5b4fc;color:#e0e7ff;box-shadow:0 0 14px rgba(129,140,248,.2)}
-.episode-custom-controls{max-width:960px;margin:10px auto 0;padding:11px 12px;background:rgba(7,12,25,.82);border:1px solid rgba(148,163,184,.18);border-radius:10px}
-.episode-control-progress{display:flex;align-items:center;gap:10px;color:#cbd5e1;font-size:11px;font-variant-numeric:tabular-nums}
-.episode-control-progress input{flex:1;min-width:0;accent-color:#a5b4fc;cursor:pointer}
-.episode-control-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
-.episode-control-group{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap}
-.episode-control-btn{min-width:36px;height:34px;padding:0 9px;border:1px solid rgba(148,163,184,.22);border-radius:8px;background:rgba(30,41,59,.72);color:#e2e8f0;font:inherit;font-size:12px;cursor:pointer}
-.episode-control-btn:hover:not(:disabled){background:rgba(99,102,241,.28);border-color:#a5b4fc}
-.episode-control-btn:disabled{opacity:.35;cursor:not-allowed}
-.episode-control-btn.primary{min-width:42px;background:rgba(99,102,241,.28);border-color:rgba(165,180,252,.55);font-size:16px}
-.episode-control-select{height:34px;padding:0 7px;border:1px solid rgba(148,163,184,.22);border-radius:8px;background:#172033;color:#e2e8f0;font:inherit;font-size:12px}
-.episode-volume{width:76px;accent-color:#a5b4fc}
-@media(max-width:700px){.episode-custom-controls{padding:9px}.episode-control-row{justify-content:center;flex-wrap:wrap}.episode-control-group{gap:5px}.episode-control-btn{min-width:33px;height:32px;padding:0 7px}.episode-volume{width:58px}}
-
 @media(max-width:700px){.episode-player{padding:11px;border-radius:12px}.episode-player-head{align-items:flex-start;flex-direction:column;gap:7px}.episode-video-wrap{border-radius:8px}}
 
 </style>
@@ -167,56 +154,6 @@ function restoreVideoPosition(video,status,episode){
   }
 }
 function formatVideoTime(seconds){const s=Math.max(0,Math.floor(seconds));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
-function updateEpisodeControls(){
-  const video=document.getElementById('episodeVideo');
-  if(!video)return;
-  const duration=Number.isFinite(video.duration)?video.duration:0;
-  const seek=document.getElementById('episodeSeek');
-  const current=document.getElementById('episodeCurrentTime');
-  const total=document.getElementById('episodeDuration');
-  const play=document.getElementById('episodePlayPause');
-  const prev=document.getElementById('episodePrev');
-  const next=document.getElementById('episodeNext');
-  if(seek){seek.max=duration>0?Math.floor(duration*10):1000;seek.value=duration>0?Math.floor(video.currentTime*10):0;}
-  if(current)current.textContent=formatVideoTime(video.currentTime||0);
-  if(total)total.textContent=duration?formatVideoTime(duration):'0:00';
-  if(play)play.textContent=video.paused?'▶':'Ⅱ';
-  if(prev)prev.disabled=!EPISODE_SOURCES[activeEpisode-1];
-  if(next)next.disabled=!EPISODE_SOURCES[activeEpisode+1];
-  const pip=document.getElementById('episodePip');
-  if(pip)pip.disabled=!(document.pictureInPictureEnabled&&video.requestPictureInPicture||video.webkitSetPresentationMode);
-}
-function setupEpisodeControls(){
-  const video=document.getElementById('episodeVideo');
-  if(!video||video.dataset.controlsReady==='1')return;
-  video.dataset.controlsReady='1';
-  const byId=id=>document.getElementById(id);
-  byId('episodePlayPause').addEventListener('click',()=>video.paused?video.play().catch(()=>{}):video.pause());
-  byId('episodePrev').addEventListener('click',()=>{if(EPISODE_SOURCES[activeEpisode-1])openEpisodePlayer(activeEpisode-1,true);});
-  byId('episodeNext').addEventListener('click',()=>{if(EPISODE_SOURCES[activeEpisode+1])openEpisodePlayer(activeEpisode+1,true);});
-  byId('episodeBack').addEventListener('click',()=>{video.currentTime=Math.max(0,video.currentTime-10);});
-  byId('episodeForward').addEventListener('click',()=>{const d=Number.isFinite(video.duration)?video.duration:Infinity;video.currentTime=Math.min(d,video.currentTime+10);});
-  byId('episodeSeek').addEventListener('input',event=>{video.currentTime=Number(event.target.value)/10;});
-  byId('episodeVolume').addEventListener('input',event=>{video.volume=Number(event.target.value);video.muted=video.volume===0;});
-  byId('episodeSpeed').addEventListener('change',event=>{video.playbackRate=Number(event.target.value);});
-  byId('episodePip').addEventListener('click',async()=>{
-    try{
-      if(document.pictureInPictureEnabled&&video.requestPictureInPicture)await video.requestPictureInPicture();
-      else if(video.webkitSetPresentationMode)video.webkitSetPresentationMode('picture-in-picture');
-    }catch(error){byId('episodePlayerStatus').textContent='目前瀏覽器無法啟動子母畫面。';}
-  });
-  byId('episodeFullscreen').addEventListener('click',async()=>{
-    const wrap=document.querySelector('.episode-video-wrap');
-    try{
-      if(document.fullscreenElement)await document.exitFullscreen();
-      else if(wrap.requestFullscreen)await wrap.requestFullscreen();
-      else if(video.webkitEnterFullscreen)video.webkitEnterFullscreen();
-    }catch(error){byId('episodePlayerStatus').textContent='目前瀏覽器無法啟動全螢幕。';}
-  });
-  ['play','pause','timeupdate','loadedmetadata','durationchange','volumechange','ratechange','ended'].forEach(name=>video.addEventListener(name,updateEpisodeControls));
-  updateEpisodeControls();
-}
-
 function destroyEpisodeHls(){
   if(episodeHlsInstance){episodeHlsInstance.destroy();episodeHlsInstance=null;}
 }
@@ -237,8 +174,6 @@ function openEpisodePlayer(episode,autoPlay=true){
   saveVideoPosition(video);
   activeEpisode=episode;
   player.hidden=false;
-  setupEpisodeControls();
-  updateEpisodeControls();
   title.textContent='正在播放：第 '+episode+' 集';
   status.textContent='正在載入第 '+episode+' 集播放清單…';
   setEpisodeProgress(episode);
@@ -342,23 +277,7 @@ function renderDetail(anime, relations, allAnime){
       (tags.length?'<div class="detail-classification"><div class="detail-classification-label">分類</div><div class="detail-tags">'+tags.map(tag=>'<span class="chip">'+escapeHtml(tag)+'</span>').join('')+'</div></div>':'')+
       '</div></div>'+
     (related.length?'<section class="panel detail-section"><h2 class="section-title">系列作品</h2><div class="detail-series">'+related.map(item=>'<a class="series-card" href="anime.html?id='+encodeURIComponent(textValue(item.anime_id))+'">'+(textValue(item['圖片網址'])?'<img src="'+escapeHtml(item['圖片網址'])+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'<div class="poster">✦</div>')+'<div class="series-name">'+escapeHtml(textValue(item['中文名稱'])||textValue(item['日文名稱'])||'未命名作品')+'</div><div class="series-meta">'+escapeHtml(textValue(item['所屬年份']))+'</div></a>').join('')+'</div></section>':'')+
-    (Math.max(Number(anime['總集數'])||0,Number(anime['已播出集數'])||0)>0?'<section class="panel episode-section"><h2 class="section-title">集數紀錄</h2><p class="detail-jp">點選有播放來源的集數即可播放；目前已設定第 9、10 集，播完會自動接續下一集。</p><div id="episodePlayer" class="episode-player" hidden><div class="episode-player-head"><div id="episodePlayerTitle" class="episode-player-title">正在播放：選擇集數</div><span class="episode-player-tag">HLS 自動連播</span></div><div class="episode-video-wrap"><video id="episodeVideo" class="episode-video" playsinline preload="metadata"></video></div><div class="episode-custom-controls" id="episodeCustomControls">
-<div class="episode-control-progress"><span id="episodeCurrentTime">0:00</span><input id="episodeSeek" type="range" min="0" max="1000" value="0" step="1" aria-label="播放進度"><span id="episodeDuration">0:00</span></div>
-<div class="episode-control-row">
-<div class="episode-control-group">
-<button class="episode-control-btn" id="episodePrev" type="button" title="上一集">上一集</button>
-<button class="episode-control-btn" id="episodeBack" type="button" title="倒退 10 秒">−10</button>
-<button class="episode-control-btn primary" id="episodePlayPause" type="button" title="播放／暫停">▶</button>
-<button class="episode-control-btn" id="episodeForward" type="button" title="快轉 10 秒">+10</button>
-<button class="episode-control-btn" id="episodeNext" type="button" title="下一集">下一集</button>
-</div>
-<div class="episode-control-group">
-<label style="display:flex;align-items:center;gap:5px;color:#cbd5e1;font-size:11px">音量 <input id="episodeVolume" class="episode-volume" type="range" min="0" max="1" step="0.05" value="1" aria-label="音量"></label>
-<select id="episodeSpeed" class="episode-control-select" aria-label="播放速度"><option value="0.75">0.75x</option><option value="1" selected>1.0x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="1.75">1.75x</option><option value="2">2.0x</option></select>
-<button class="episode-control-btn" id="episodePip" type="button" title="子母畫面">子母畫面</button>
-<button class="episode-control-btn" id="episodeFullscreen" type="button" title="全螢幕">全螢幕</button>
-</div></div></div><div id="episodePlayerStatus" class="episode-player-status">正在準備播放…</div></div><div id="episodeGrid" class="episode-grid"></div><div class="episode-legend"><span><i style="background:#3b82f6"></i>目前已播出</span><span><i style="background:#4ade80"></i>我的最後觀看紀錄</span></div></section>':'');
-  setupEpisodeControls();
+    (Math.max(Number(anime['總集數'])||0,Number(anime['已播出集數'])||0)>0?'<section class="panel episode-section"><h2 class="section-title">集數紀錄</h2><p class="detail-jp">點選有播放來源的集數即可播放；目前已設定第 9、10 集，播完會自動接續下一集。</p><div id="episodePlayer" class="episode-player" hidden><div class="episode-player-head"><div id="episodePlayerTitle" class="episode-player-title">正在播放：選擇集數</div><span class="episode-player-tag">HLS 自動連播</span></div><div class="episode-video-wrap"><video id="episodeVideo" class="episode-video" controls playsinline preload="metadata"></video></div><div id="episodePlayerStatus" class="episode-player-status">正在準備播放…</div></div><div id="episodeGrid" class="episode-grid"></div><div class="episode-legend"><span><i style="background:#3b82f6"></i>目前已播出</span><span><i style="background:#4ade80"></i>我的最後觀看紀錄</span></div></section>':'');
   document.getElementById('detailHeadingActions').innerHTML='<button id="watchlistButton" class="detail-action" type="button">'+(existing?'✓ 已加入我的追番':'＋ 加入我的追番')+'</button><a class="detail-action secondary" href="seasons.html">返回動漫資料庫</a>';
   const totalEpisodes=Math.max(0,Math.floor(Number(anime['總集數'])||0));
   const airedEpisodes=Math.max(0,Math.floor(Number(anime['已播出集數'])||0));
