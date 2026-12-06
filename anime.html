@@ -157,12 +157,7 @@ let episodeHlsInstance=null;
 let activeAnimeId='';
 let activeEpisode=0;
 const VIDEO_POSITION_KEY='animeArchiveVideoPositions';
-const EPISODE_SOURCES={
-  'YA-6133':{
-    9:'https://leikai0205.github.io/anime-database/6133/6133-09.m3u8',
-    10:'https://leikai0205.github.io/anime-database/6133/6133-10.m3u8'
-  }
-};
+const EPISODE_SOURCES={};
 function getEpisodeSource(episode){return EPISODE_SOURCES[activeAnimeId]?.[episode]||'';}
 function readVideoPositions(){try{const value=JSON.parse(localStorage.getItem(VIDEO_POSITION_KEY)||'{}');return value&&typeof value==='object'?value:{};}catch(error){return {};}}
 function saveVideoPosition(video){
@@ -557,6 +552,23 @@ async function loadDetail(){
         if(Array.isArray(data)) relations.push(...data);
       }catch(error){console.warn('部分系列關聯資料無法讀取',error);}
     }
+    try{
+      const videoResponse=await fetch('data/video-sources.json',{cache:'no-store'});
+      if(videoResponse.ok){
+        const videoData=await videoResponse.json();
+        if(videoData&&typeof videoData==='object'&&!Array.isArray(videoData)){
+          Object.keys(videoData).forEach(animeId=>{
+            const episodes=videoData[animeId];
+            if(!episodes||typeof episodes!=='object'||Array.isArray(episodes))return;
+            EPISODE_SOURCES[animeId]={};
+            Object.keys(episodes).forEach(episode=>{
+              const url=textValue(episodes[episode]);
+              if(url)EPISODE_SOURCES[animeId][episode]=url;
+            });
+          });
+        }
+      }
+    }catch(error){console.warn('播放來源資料讀取失敗',error);}
     document.title=(textValue(anime['中文名稱'])||textValue(anime['日文名稱'])||'作品詳細頁')+'｜ANIME ARCHIVE';
     renderDetail(anime,relations,allAnime);
   }catch(error){
