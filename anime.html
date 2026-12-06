@@ -81,6 +81,13 @@
 .episode-player-title{font-size:15px;font-weight:700;color:#eef2ff}
 .episode-player-tag{font-size:11px;color:#a5b4fc;background:rgba(99,102,241,.15);border:1px solid rgba(129,140,248,.28);border-radius:20px;padding:5px 9px}
 .episode-video-wrap{width:100%;max-width:960px;margin:0 auto;aspect-ratio:16/9;background:#05070d;border:1px solid rgba(148,163,184,.2);border-radius:11px;overflow:hidden}
+.episode-video-wrap{position:relative}
+.episode-resume-prompt{position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88%,420px);padding:18px 20px;border:1px solid rgba(165,180,252,.4);border-radius:13px;background:rgba(10,15,30,.94);box-shadow:0 12px 40px rgba(0,0,0,.55);color:#f1f5f9;text-align:center;backdrop-filter:blur(10px)}
+.episode-resume-prompt[hidden]{display:none}
+.episode-resume-message{font-size:14px;line-height:1.7;margin-bottom:14px;color:#e2e8f0}
+.episode-resume-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.episode-resume-actions button{min-height:36px;padding:0 16px;border:1px solid rgba(165,180,252,.45);border-radius:8px;background:rgba(51,65,105,.8);color:#fff;font:inherit;font-size:13px;cursor:pointer}
+.episode-resume-actions button.primary{background:#6366f1;border-color:#818cf8}
 .episode-video{display:block;width:100%;height:100%;object-fit:contain;background:#05070d}
 .episode-player-status{max-width:960px;margin:10px auto 0;color:#9caac6;font-size:12px;line-height:1.7}
 .episode-button.is-playing{background:linear-gradient(135deg,rgba(129,140,248,.3),rgba(99,102,241,.22));border:1px solid #a5b4fc;color:#e0e7ff;box-shadow:0 0 14px rgba(129,140,248,.2)}
@@ -164,18 +171,9 @@ function saveVideoPosition(video){
 function restoreVideoPosition(video,status,episode,shouldResume){
   if(!shouldResume)return;
   const saved=Number(readVideoPositions()[activeAnimeId+'|'+episode])||0;
-  if(saved>0){
-    const apply=()=>{
-      if(Number.isFinite(video.duration)&&saved<video.duration){
-        video.currentTime=saved;
-        status.textContent='已從上次觀看位置 '+formatVideoTime(saved)+' 繼續播放。';
-      }else if(Number.isFinite(video.duration)&&saved>=video.duration){
-        video.currentTime=0;
-        status.textContent='上次已播放至結尾，從頭開始播放。';
-      }
-    };
-    if(video.readyState>=1)apply();
-    else video.addEventListener('loadedmetadata',apply,{once:true});
+  if(saved>0&&Number.isFinite(video.duration)&&saved<video.duration){
+    video.currentTime=saved;
+    status.textContent='已從上次觀看位置 '+formatVideoTime(saved)+' 繼續播放。';
   }
 }
 function formatVideoTime(seconds){const s=Math.max(0,Math.floor(seconds));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
@@ -204,6 +202,7 @@ function installEpisodeControls(){
   if(!video||document.getElementById('episodeCustomControls'))return;
   const wrap=video.closest('.episode-video-wrap');
   if(!wrap)return;
+  if(!document.getElementById('episodeResumePrompt'))wrap.insertAdjacentHTML('beforeend',`<div class="episode-resume-prompt" id="episodeResumePrompt" hidden><div class="episode-resume-message" id="episodeResumeMessage"></div><div class="episode-resume-actions"><button type="button" class="primary" id="episodeResumeContinue">繼續播放</button><button type="button" id="episodeResumeRestart">從頭開始</button></div></div>`);
   video.removeAttribute('controls');
   wrap.insertAdjacentHTML('afterend',`
     <div class="episode-custom-controls" id="episodeCustomControls">
@@ -226,6 +225,22 @@ function installEpisodeControls(){
     </div>`);
   const byId=id=>document.getElementById(id);
   byId('episodePlayPause').addEventListener('click',()=>video.paused?video.play().catch(()=>{}):video.pause());
+  byId('episodeResumeContinue').addEventListener('click',()=>{
+    const prompt=byId('episodeResumePrompt');
+    const saved=Number(prompt.dataset.position)||0;
+    if(Number.isFinite(video.duration)&&saved<video.duration)video.currentTime=saved;
+    prompt.hidden=true;
+    video.play().catch(()=>{});
+  });
+  byId('episodeResumeRestart').addEventListener('click',()=>{
+    const prompt=byId('episodeResumePrompt');
+    const positions=readVideoPositions();
+    delete positions[activeAnimeId+'|'+activeEpisode];
+    localStorage.setItem(VIDEO_POSITION_KEY,JSON.stringify(positions));
+    video.currentTime=0;
+    prompt.hidden=true;
+    video.play().catch(()=>{});
+  });
   byId('episodePrev').addEventListener('click',()=>{if(EPISODE_SOURCES[activeEpisode-1])openEpisodePlayer(activeEpisode-1,true);});
   byId('episodeNext').addEventListener('click',()=>{if(EPISODE_SOURCES[activeEpisode+1])openEpisodePlayer(activeEpisode+1,true);});
   byId('episodeBack').addEventListener('click',()=>{video.currentTime=Math.max(0,video.currentTime-10);});
@@ -320,12 +335,14 @@ function openEpisodePlayer(episode,autoPlay=true,askResume=false){
   if(!player||!video||!status||!title||!source)return false;
   saveVideoPosition(video);
   const savedPosition=Number(readVideoPositions()[activeAnimeId+'|'+episode])||0;
-  const resumePosition=askResume&&savedPosition>0&&window.confirm('第 '+episode+' 集有上次觀看紀錄（'+formatVideoTime(savedPosition)+'）。要從上次觀看的位置繼續播放嗎？\n選「確定」繼續觀看；選「取消」從頭播放。');
+  const showResumePrompt=askResume&&savedPosition>0;
   activeEpisode=episode;
   player.hidden=false;
   updateEpisodeControls();
   title.textContent='正在播放：第 '+episode+' 集';
   status.textContent='正在載入第 '+episode+' 集播放清單…';
+  const resumePrompt=document.getElementById('episodeResumePrompt');
+  if(resumePrompt)resumePrompt.hidden=true;
   setEpisodeProgress(episode);
   destroyEpisodeHls();
   video.pause();
@@ -347,13 +364,21 @@ function openEpisodePlayer(episode,autoPlay=true,askResume=false){
       status.textContent='第 '+activeEpisode+' 集播放完畢，目前沒有設定下一集的播放來源。';
     }
   };
-  restoreVideoPosition(video,status,episode,resumePosition);
+  const prepareResumePrompt=()=>{
+    if(!showResumePrompt||!resumePrompt)return false;
+    video.pause();
+    resumePrompt.dataset.position=String(savedPosition);
+    document.getElementById('episodeResumeMessage').textContent='上次看到第 '+episode+' 集 '+formatVideoTime(savedPosition)+'，要從上次的位置繼續嗎？';
+    resumePrompt.hidden=false;
+    return true;
+  };
   if(window.Hls&&Hls.isSupported()){
     episodeHlsInstance=new Hls();
     episodeHlsInstance.loadSource(source);
     episodeHlsInstance.attachMedia(video);
     episodeHlsInstance.on(Hls.Events.MANIFEST_PARSED,()=>{
       status.textContent='第 '+episode+' 集載入完成。';
+      if(prepareResumePrompt())return;
       if(autoPlay)video.play().catch(()=>{status.textContent='已載入第 '+episode+' 集，請按播放鍵開始。';});
     });
     episodeHlsInstance.on(Hls.Events.ERROR,(event,data)=>{
@@ -366,6 +391,7 @@ function openEpisodePlayer(episode,autoPlay=true,askResume=false){
     video.src=source;
     video.addEventListener('loadedmetadata',()=>{
       status.textContent='第 '+episode+' 集載入完成。';
+      if(prepareResumePrompt())return;
       if(autoPlay)video.play().catch(()=>{});
     },{once:true});
     video.addEventListener('error',()=>{
