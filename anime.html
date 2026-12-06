@@ -290,8 +290,8 @@ function installEpisodeControls(){
         clearTimeout(hideControlsTimer);
         const restoreY=window.__episodeFullscreenScrollY;
         if(typeof restoreY==='number'){
-          requestAnimationFrame(()=>window.scrollTo({top:restoreY,left:0,behavior:'instant'}));
-          setTimeout(()=>window.scrollTo({top:restoreY,left:0,behavior:'instant'}),80);
+          requestAnimationFrame(()=>window.scrollTo(0,restoreY));
+          setTimeout(()=>window.scrollTo(0,restoreY),80);
         }
       }
     });
