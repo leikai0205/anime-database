@@ -258,7 +258,7 @@ function installEpisodeControls(){
     const target=byId('episodePlayer');
     try{
       if(document.fullscreenElement)await document.exitFullscreen();
-      else if(target&&target.requestFullscreen)await target.requestFullscreen();
+      else if(target&&target.requestFullscreen){window.__episodeFullscreenScrollY=window.scrollY;await target.requestFullscreen();}
       else if(video.webkitEnterFullscreen)video.webkitEnterFullscreen();
     }catch(error){byId('episodePlayerStatus').textContent='目前瀏覽器無法啟動全螢幕。';}
   });
@@ -277,18 +277,22 @@ function installEpisodeControls(){
     fullscreenTarget.addEventListener('pointermove',showFullscreenControls);
     fullscreenTarget.addEventListener('pointerdown',showFullscreenControls);
     video.addEventListener('click',()=>{
-      if(document.fullscreenElement===fullscreenTarget){
-        if(video.paused)video.play().catch(()=>{});else video.pause();
-        showFullscreenControls();
-      }
+      if(video.paused)video.play().catch(()=>{});else video.pause();
+      if(document.fullscreenElement===fullscreenTarget)showFullscreenControls();
     });
     document.addEventListener('fullscreenchange',()=>{
       if(document.fullscreenElement===fullscreenTarget){
+        if(typeof window.__episodeFullscreenScrollY!=='number')window.__episodeFullscreenScrollY=window.scrollY;
         fullscreenTarget.classList.add('controls-visible');
         showFullscreenControls();
       }else{
         fullscreenTarget.classList.remove('controls-visible');
         clearTimeout(hideControlsTimer);
+        const restoreY=window.__episodeFullscreenScrollY;
+        if(typeof restoreY==='number'){
+          requestAnimationFrame(()=>window.scrollTo({top:restoreY,left:0,behavior:'instant'}));
+          setTimeout(()=>window.scrollTo({top:restoreY,left:0,behavior:'instant'}),80);
+        }
       }
     });
     video.addEventListener('play',()=>{
@@ -409,7 +413,15 @@ document.addEventListener('keydown',event=>{
   const video=document.getElementById('episodeVideo');
   if(!player||!video||player.hidden)return;
   if(event.target.closest('input,textarea,select,button,a,[contenteditable="true"]'))return;
-  if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
+  const isFullscreen=document.fullscreenElement===player;
+  if(isFullscreen&&(event.key==='ArrowUp'||event.key==='ArrowDown')){
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    video.volume=Math.max(0,Math.min(1,video.volume+(event.key==='ArrowUp'?0.05:-0.05)));
+    video.muted=video.volume===0;
+    const status=document.getElementById('episodePlayerStatus');
+    if(status)status.textContent='音量：'+Math.round(video.volume*100)+'%';
+  }else if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
     event.preventDefault();
     event.stopImmediatePropagation();
     const delta=event.key==='ArrowRight'?10:-10;
