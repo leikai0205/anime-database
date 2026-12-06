@@ -124,16 +124,21 @@ function saveEpisodeProgress(value){localStorage.setItem(PROGRESS_KEY,JSON.strin
 
 let episodeHlsInstance=null;
 let activeAnimeId='';
+let activeEpisode=0;
 const VIDEO_POSITION_KEY='animeArchiveVideoPositions';
+const EPISODE_SOURCES={
+  9:'https://leikai0205.github.io/anime-database/6133/6133-09.m3u8',
+  10:'https://leikai0205.github.io/anime-database/6133/6133-10.m3u8'
+};
 function readVideoPositions(){try{const value=JSON.parse(localStorage.getItem(VIDEO_POSITION_KEY)||'{}');return value&&typeof value==='object'?value:{};}catch(error){return {};}}
 function saveVideoPosition(video){
-  if(!activeAnimeId||!video||!Number.isFinite(video.currentTime)||video.currentTime<1)return;
+  if(!activeAnimeId||!activeEpisode||!video||!Number.isFinite(video.currentTime)||video.currentTime<1)return;
   const positions=readVideoPositions();
-  positions[activeAnimeId+'|10']=Math.floor(video.currentTime);
+  positions[activeAnimeId+'|'+activeEpisode]=Math.floor(video.currentTime);
   localStorage.setItem(VIDEO_POSITION_KEY,JSON.stringify(positions));
 }
-function restoreVideoPosition(video,status){
-  const saved=Number(readVideoPositions()[activeAnimeId+'|10'])||0;
+function restoreVideoPosition(video,status,episode){
+  const saved=Number(readVideoPositions()[activeAnimeId+'|'+episode])||0;
   if(saved>0){
     const apply=()=>{
       if(Number.isFinite(video.duration)&&saved<video.duration){
@@ -152,50 +157,71 @@ function formatVideoTime(seconds){const s=Math.max(0,Math.floor(seconds));return
 function destroyEpisodeHls(){
   if(episodeHlsInstance){episodeHlsInstance.destroy();episodeHlsInstance=null;}
 }
-function openEpisodeTenPlayer(){
+function setEpisodeProgress(episode){
+  const progress=readEpisodeProgress();
+  progress[activeAnimeId]=episode;
+  saveEpisodeProgress(progress);
+  const grid=document.getElementById('episodeGrid');
+  if(grid)grid.querySelectorAll('[data-episode]').forEach(button=>button.classList.toggle('is-last-watched',Number(button.dataset.episode)===episode));
+}
+function openEpisodePlayer(episode,autoPlay=true){
   const player=document.getElementById('episodePlayer');
   const video=document.getElementById('episodeVideo');
   const status=document.getElementById('episodePlayerStatus');
   const title=document.getElementById('episodePlayerTitle');
-  if(!player||!video||!status||!title)return;
+  const source=EPISODE_SOURCES[episode];
+  if(!player||!video||!status||!title||!source)return false;
+  saveVideoPosition(video);
+  activeEpisode=episode;
   player.hidden=false;
-  title.textContent='正在播放：第 10 集';
-  status.textContent='正在載入播放清單…';
+  title.textContent='正在播放：第 '+episode+' 集';
+  status.textContent='正在載入第 '+episode+' 集播放清單…';
+  setEpisodeProgress(episode);
   destroyEpisodeHls();
   video.pause();
   video.removeAttribute('src');
   video.load();
   video.ontimeupdate=()=>saveVideoPosition(video);
   video.onpause=()=>saveVideoPosition(video);
-  restoreVideoPosition(video,status);
-  const source='https://leikai0205.github.io/anime-database/123.m3u8';
+  video.onended=()=>{
+    saveVideoPosition(video);
+    const nextEpisode=activeEpisode+1;
+    if(EPISODE_SOURCES[nextEpisode]){
+      status.textContent='第 '+activeEpisode+' 集播放完畢，正在接續播放第 '+nextEpisode+' 集…';
+      openEpisodePlayer(nextEpisode,true);
+    }else{
+      status.textContent='第 '+activeEpisode+' 集播放完畢，目前沒有設定下一集的播放來源。';
+    }
+  };
+  restoreVideoPosition(video,status,episode);
   if(window.Hls&&Hls.isSupported()){
     episodeHlsInstance=new Hls();
     episodeHlsInstance.loadSource(source);
     episodeHlsInstance.attachMedia(video);
     episodeHlsInstance.on(Hls.Events.MANIFEST_PARSED,()=>{
-      status.textContent='播放清單載入完成。如果沒有自動開始，請按播放器的播放鍵。';
-      video.play().catch(()=>{});
+      status.textContent='第 '+episode+' 集載入完成。';
+      if(autoPlay)video.play().catch(()=>{status.textContent='已載入第 '+episode+' 集，請按播放鍵開始。';});
     });
     episodeHlsInstance.on(Hls.Events.ERROR,(event,data)=>{
       if(data.fatal){
-        status.textContent='目前無法播放此來源。請確認播放清單及影片片段可正常存取，且來源允許跨網域播放。';
+        status.textContent='第 '+episode+' 集目前無法播放。請確認播放清單及影片片段可正常存取。';
         destroyEpisodeHls();
       }
     });
   }else if(video.canPlayType('application/vnd.apple.mpegurl')){
     video.src=source;
     video.addEventListener('loadedmetadata',()=>{
-      status.textContent='播放清單載入完成。';
-      video.play().catch(()=>{});
+      status.textContent='第 '+episode+' 集載入完成。';
+      if(autoPlay)video.play().catch(()=>{});
     },{once:true});
     video.addEventListener('error',()=>{
-      status.textContent='瀏覽器無法載入此播放來源，請確認播放清單及影片片段可正常存取。';
+      status.textContent='瀏覽器無法載入第 '+episode+' 集，請確認播放清單及影片片段可正常存取。';
     },{once:true});
   }else{
     status.textContent='此瀏覽器不支援 HLS 播放。';
   }
   player.scrollIntoView({behavior:'smooth',block:'center'});
+  return true;
 }
 
 document.addEventListener('keydown',event=>{
@@ -251,7 +277,7 @@ function renderDetail(anime, relations, allAnime){
       (tags.length?'<div class="detail-classification"><div class="detail-classification-label">分類</div><div class="detail-tags">'+tags.map(tag=>'<span class="chip">'+escapeHtml(tag)+'</span>').join('')+'</div></div>':'')+
       '</div></div>'+
     (related.length?'<section class="panel detail-section"><h2 class="section-title">系列作品</h2><div class="detail-series">'+related.map(item=>'<a class="series-card" href="anime.html?id='+encodeURIComponent(textValue(item.anime_id))+'">'+(textValue(item['圖片網址'])?'<img src="'+escapeHtml(item['圖片網址'])+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'<div class="poster">✦</div>')+'<div class="series-name">'+escapeHtml(textValue(item['中文名稱'])||textValue(item['日文名稱'])||'未命名作品')+'</div><div class="series-meta">'+escapeHtml(textValue(item['所屬年份']))+'</div></a>').join('')+'</div></section>':'')+
-    (Math.max(Number(anime['總集數'])||0,Number(anime['已播出集數'])||0)>0?'<section class="panel episode-section"><h2 class="section-title">集數紀錄</h2><p class="detail-jp">點選集數可記錄觀看進度；第 10 集目前已設定播放測試來源。</p><div id="episodePlayer" class="episode-player" hidden><div class="episode-player-head"><div id="episodePlayerTitle" class="episode-player-title">正在播放：第 10 集</div><span class="episode-player-tag">HLS 播放測試</span></div><div class="episode-video-wrap"><video id="episodeVideo" class="episode-video" controls playsinline preload="metadata"></video></div><div id="episodePlayerStatus" class="episode-player-status">正在準備播放…</div></div><div id="episodeGrid" class="episode-grid"></div><div class="episode-legend"><span><i style="background:#3b82f6"></i>目前已播出</span><span><i style="background:#4ade80"></i>我的最後觀看紀錄</span></div></section>':'');
+    (Math.max(Number(anime['總集數'])||0,Number(anime['已播出集數'])||0)>0?'<section class="panel episode-section"><h2 class="section-title">集數紀錄</h2><p class="detail-jp">點選有播放來源的集數即可播放；目前已設定第 9、10 集，播完會自動接續下一集。</p><div id="episodePlayer" class="episode-player" hidden><div class="episode-player-head"><div id="episodePlayerTitle" class="episode-player-title">正在播放：選擇集數</div><span class="episode-player-tag">HLS 自動連播</span></div><div class="episode-video-wrap"><video id="episodeVideo" class="episode-video" controls playsinline preload="metadata"></video></div><div id="episodePlayerStatus" class="episode-player-status">正在準備播放…</div></div><div id="episodeGrid" class="episode-grid"></div><div class="episode-legend"><span><i style="background:#3b82f6"></i>目前已播出</span><span><i style="background:#4ade80"></i>我的最後觀看紀錄</span></div></section>':'');
   document.getElementById('detailHeadingActions').innerHTML='<button id="watchlistButton" class="detail-action" type="button">'+(existing?'✓ 已加入我的追番':'＋ 加入我的追番')+'</button><a class="detail-action secondary" href="seasons.html">返回動漫資料庫</a>';
   const totalEpisodes=Math.max(0,Math.floor(Number(anime['總集數'])||0));
   const airedEpisodes=Math.max(0,Math.floor(Number(anime['已播出集數'])||0));
@@ -267,7 +293,7 @@ function renderDetail(anime, relations, allAnime){
         const classes=['episode-button'];
         if(episode<=airedEpisodes) classes.push('is-aired');
         if(episode===current) classes.push('is-last-watched');
-        if(episode===10 && document.getElementById('episodePlayer') && !document.getElementById('episodePlayer').hidden) classes.push('is-playing');
+        if(episode===activeEpisode && document.getElementById('episodePlayer') && !document.getElementById('episodePlayer').hidden) classes.push('is-playing');
         return '<button type="button" class="'+classes.join(' ')+'" data-episode="'+episode+'" aria-label="記錄看到第'+episode+'集">第'+episode+'集</button>';
       }).join('');
     }
@@ -279,8 +305,8 @@ function renderDetail(anime, relations, allAnime){
       const episode=Number(button.dataset.episode);
       progress[anime.anime_id]=episode;
       saveEpisodeProgress(progress);
-      if(episode===10){
-        openEpisodeTenPlayer();
+      if(EPISODE_SOURCES[episode]){
+        openEpisodePlayer(episode,true);
       }else{
         const player=document.getElementById('episodePlayer');
         if(player) player.hidden=true;
