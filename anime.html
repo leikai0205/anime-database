@@ -123,6 +123,32 @@ function readEpisodeProgress(){try{const value=JSON.parse(localStorage.getItem(P
 function saveEpisodeProgress(value){localStorage.setItem(PROGRESS_KEY,JSON.stringify(value));}
 
 let episodeHlsInstance=null;
+let activeAnimeId='';
+const VIDEO_POSITION_KEY='animeArchiveVideoPositions';
+function readVideoPositions(){try{const value=JSON.parse(localStorage.getItem(VIDEO_POSITION_KEY)||'{}');return value&&typeof value==='object'?value:{};}catch(error){return {};}}
+function saveVideoPosition(video){
+  if(!activeAnimeId||!video||!Number.isFinite(video.currentTime)||video.currentTime<1)return;
+  const positions=readVideoPositions();
+  positions[activeAnimeId+'|10']=Math.floor(video.currentTime);
+  localStorage.setItem(VIDEO_POSITION_KEY,JSON.stringify(positions));
+}
+function restoreVideoPosition(video,status){
+  const saved=Number(readVideoPositions()[activeAnimeId+'|10'])||0;
+  if(saved>0){
+    const apply=()=>{
+      if(Number.isFinite(video.duration)&&saved<video.duration){
+        video.currentTime=saved;
+        status.textContent='已從上次觀看位置 '+formatVideoTime(saved)+' 繼續播放。';
+      }else if(Number.isFinite(video.duration)&&saved>=video.duration){
+        video.currentTime=0;
+        status.textContent='上次已播放至結尾，從頭開始播放。';
+      }
+    };
+    if(video.readyState>=1)apply();
+    else video.addEventListener('loadedmetadata',apply,{once:true});
+  }
+}
+function formatVideoTime(seconds){const s=Math.max(0,Math.floor(seconds));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
 function destroyEpisodeHls(){
   if(episodeHlsInstance){episodeHlsInstance.destroy();episodeHlsInstance=null;}
 }
@@ -139,6 +165,9 @@ function openEpisodeTenPlayer(){
   video.pause();
   video.removeAttribute('src');
   video.load();
+  video.ontimeupdate=()=>saveVideoPosition(video);
+  video.onpause=()=>saveVideoPosition(video);
+  restoreVideoPosition(video,status);
   const source='https://leikai0205.github.io/anime-database/123.m3u8';
   if(window.Hls&&Hls.isSupported()){
     episodeHlsInstance=new Hls();
@@ -188,6 +217,7 @@ document.addEventListener('keydown',event=>{
 },true);
 
 function renderDetail(anime, relations, allAnime){
+  activeAnimeId=textValue(anime.anime_id);
   const title=textValue(anime['中文名稱'])||textValue(anime['日文名稱'])||'未命名作品';
   const japanese=textValue(anime['日文名稱']);
   const image=textValue(anime['圖片網址']);
