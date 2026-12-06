@@ -96,12 +96,16 @@
 .episode-control-select{height:34px;padding:0 7px;border:1px solid rgba(148,163,184,.22);border-radius:8px;background:#172033;color:#e2e8f0;font:inherit;font-size:12px}
 .episode-volume{width:76px;accent-color:#a5b4fc}
 @media(max-width:700px){.episode-custom-controls{padding:9px}.episode-control-row{justify-content:center;flex-wrap:wrap}.episode-control-group{gap:5px}.episode-control-btn{min-width:33px;height:32px;padding:0 7px}.episode-volume{width:58px}}
-#episodePlayer:fullscreen{width:100vw;height:100vh;max-width:none;margin:0;padding:18px 22px;box-sizing:border-box;background:#070b14;display:flex;flex-direction:column;justify-content:center;overflow:auto}
-#episodePlayer:fullscreen .episode-player-head,#episodePlayer:fullscreen .episode-player-status{width:min(100%,1200px);margin-left:auto;margin-right:auto}
-#episodePlayer:fullscreen .episode-video-wrap{width:min(100%,1200px);max-height:calc(100vh - 190px);aspect-ratio:16/9;margin:10px auto 0}
-#episodePlayer:fullscreen .episode-custom-controls{width:min(100%,1176px);margin:10px auto 0;box-sizing:border-box}
-#episodePlayer:fullscreen .episode-player-status{margin-top:8px}
-@media(max-width:700px){#episodePlayer:fullscreen{padding:8px}#episodePlayer:fullscreen .episode-video-wrap{max-height:calc(100vh - 190px)}}
+#episodePlayer:fullscreen{position:relative;width:100vw;height:100vh;max-width:none;margin:0;padding:0;box-sizing:border-box;background:#000;display:block;overflow:hidden;border:0;border-radius:0;box-shadow:none}
+#episodePlayer:fullscreen .episode-player-head,#episodePlayer:fullscreen .episode-player-status{display:none}
+#episodePlayer:fullscreen .episode-video-wrap{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;aspect-ratio:auto;margin:0;border:0;border-radius:0;overflow:hidden}
+#episodePlayer:fullscreen .episode-video{width:100%;height:100%;object-fit:contain}
+#episodePlayer:fullscreen .episode-custom-controls{position:absolute;left:0;right:0;bottom:0;width:auto;max-width:none;margin:0;padding:46px 24px 20px;border:0;border-radius:0;background:linear-gradient(transparent,rgba(0,0,0,.88));box-sizing:border-box;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .22s ease,transform .22s ease,visibility .22s}
+#episodePlayer:fullscreen.controls-visible .episode-custom-controls{opacity:1;visibility:visible;transform:translateY(0)}
+#episodePlayer:fullscreen .episode-control-btn{background:rgba(25,32,48,.82);border-color:rgba(255,255,255,.22);color:#fff}
+#episodePlayer:fullscreen .episode-control-select{background:#172033;color:#fff}
+#episodePlayer:fullscreen .episode-player-status{display:none}
+@media(max-width:700px){#episodePlayer:fullscreen .episode-custom-controls{padding:36px 10px 12px}#episodePlayer:fullscreen .episode-control-row{gap:7px}}
 
 
 @media(max-width:700px){.episode-player{padding:11px;border-radius:12px}.episode-player-head{align-items:flex-start;flex-direction:column;gap:7px}.episode-video-wrap{border-radius:8px}}
@@ -242,6 +246,42 @@ function installEpisodeControls(){
       else if(video.webkitEnterFullscreen)video.webkitEnterFullscreen();
     }catch(error){byId('episodePlayerStatus').textContent='目前瀏覽器無法啟動全螢幕。';}
   });
+  if(!video.dataset.fullscreenControlsBound){
+    video.dataset.fullscreenControlsBound='1';
+    let hideControlsTimer=null;
+    const fullscreenTarget=byId('episodePlayer');
+    const showFullscreenControls=()=>{
+      if(!document.fullscreenElement||document.fullscreenElement!==fullscreenTarget)return;
+      fullscreenTarget.classList.add('controls-visible');
+      clearTimeout(hideControlsTimer);
+      hideControlsTimer=setTimeout(()=>{
+        if(!video.paused)fullscreenTarget.classList.remove('controls-visible');
+      },2200);
+    };
+    fullscreenTarget.addEventListener('pointermove',showFullscreenControls);
+    fullscreenTarget.addEventListener('pointerdown',showFullscreenControls);
+    video.addEventListener('click',()=>{
+      if(document.fullscreenElement===fullscreenTarget){
+        if(video.paused)video.play().catch(()=>{});else video.pause();
+        showFullscreenControls();
+      }
+    });
+    document.addEventListener('fullscreenchange',()=>{
+      if(document.fullscreenElement===fullscreenTarget){
+        fullscreenTarget.classList.add('controls-visible');
+        showFullscreenControls();
+      }else{
+        fullscreenTarget.classList.remove('controls-visible');
+        clearTimeout(hideControlsTimer);
+      }
+    });
+    video.addEventListener('play',()=>{
+      if(document.fullscreenElement===fullscreenTarget)showFullscreenControls();
+    });
+    video.addEventListener('pause',()=>{
+      if(document.fullscreenElement===fullscreenTarget)fullscreenTarget.classList.add('controls-visible');
+    });
+  }
   byId('episodeReset').addEventListener('click',()=>{
     const positions=readVideoPositions();
     Object.keys(positions).forEach(key=>{if(key.startsWith(activeAnimeId+'|'))delete positions[key];});
