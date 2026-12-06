@@ -398,6 +398,7 @@ function openEpisodePlayer(episode,autoPlay=true,askResume=false,requestMobileFu
     });
   }else if(video.canPlayType('application/vnd.apple.mpegurl')){
     video.src=source;
+    if(requestMobileFullscreen&&/iPhone|iPad|iPod/i.test(navigator.userAgent)&&video.webkitEnterFullscreen&&!player.requestFullscreen){try{video.webkitEnterFullscreen();}catch(error){}}
     video.addEventListener('loadedmetadata',()=>{
       status.textContent='第 '+episode+' 集載入完成。';
       if(prepareResumePrompt())return;
