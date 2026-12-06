@@ -328,7 +328,7 @@ function setEpisodeProgress(episode){
   const grid=document.getElementById('episodeGrid');
   if(grid)grid.querySelectorAll('[data-episode]').forEach(button=>button.classList.toggle('is-last-watched',Number(button.dataset.episode)===episode));
 }
-function openEpisodePlayer(episode,autoPlay=true,askResume=false){
+function openEpisodePlayer(episode,autoPlay=true,askResume=false,requestMobileFullscreen=false){
   const player=document.getElementById('episodePlayer');
   const video=document.getElementById('episodeVideo');
   const status=document.getElementById('episodePlayerStatus');
@@ -340,6 +340,13 @@ function openEpisodePlayer(episode,autoPlay=true,askResume=false){
   const showResumePrompt=askResume&&savedPosition>0;
   activeEpisode=episode;
   player.hidden=false;
+  if(requestMobileFullscreen&&/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)){
+    window.__episodeFullscreenScrollY=window.scrollY;
+    if(player.requestFullscreen){
+      try{const result=player.requestFullscreen();if(result&&result.catch)result.catch(()=>{status.textContent='瀏覽器未允許自動全螢幕，影片仍會正常播放。';});}
+      catch(error){status.textContent='瀏覽器未允許自動全螢幕，影片仍會正常播放。';}
+    }
+  }
   updateEpisodeControls();
   title.textContent='正在播放：第 '+episode+' 集';
   status.textContent='正在載入第 '+episode+' 集播放清單…';
@@ -497,7 +504,7 @@ function renderDetail(anime, relations, allAnime){
       progress[anime.anime_id]=episode;
       saveEpisodeProgress(progress);
       if(getEpisodeSource(episode)){
-        openEpisodePlayer(episode,true,true);
+        openEpisodePlayer(episode,true,true,true);
       }else{
         const player=document.getElementById('episodePlayer');
         if(player){player.hidden=true;const video=document.getElementById('episodeVideo');if(video){video.pause();video.removeAttribute('src');video.load();}}
