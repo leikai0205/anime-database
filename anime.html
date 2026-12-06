@@ -96,6 +96,13 @@
 .episode-control-select{height:34px;padding:0 7px;border:1px solid rgba(148,163,184,.22);border-radius:8px;background:#172033;color:#e2e8f0;font:inherit;font-size:12px}
 .episode-volume{width:76px;accent-color:#a5b4fc}
 @media(max-width:700px){.episode-custom-controls{padding:9px}.episode-control-row{justify-content:center;flex-wrap:wrap}.episode-control-group{gap:5px}.episode-control-btn{min-width:33px;height:32px;padding:0 7px}.episode-volume{width:58px}}
+#episodePlayer:fullscreen{width:100vw;height:100vh;max-width:none;margin:0;padding:18px 22px;box-sizing:border-box;background:#070b14;display:flex;flex-direction:column;justify-content:center;overflow:auto}
+#episodePlayer:fullscreen .episode-player-head,#episodePlayer:fullscreen .episode-player-status{width:min(100%,1200px);margin-left:auto;margin-right:auto}
+#episodePlayer:fullscreen .episode-video-wrap{width:min(100%,1200px);max-height:calc(100vh - 190px);aspect-ratio:16/9;margin:10px auto 0}
+#episodePlayer:fullscreen .episode-custom-controls{width:min(100%,1176px);margin:10px auto 0;box-sizing:border-box}
+#episodePlayer:fullscreen .episode-player-status{margin-top:8px}
+@media(max-width:700px){#episodePlayer:fullscreen{padding:8px}#episodePlayer:fullscreen .episode-video-wrap{max-height:calc(100vh - 190px)}}
+
 
 @media(max-width:700px){.episode-player{padding:11px;border-radius:12px}.episode-player-head{align-items:flex-start;flex-direction:column;gap:7px}.episode-video-wrap{border-radius:8px}}
 
@@ -208,7 +215,7 @@ function installEpisodeControls(){
           <label style="display:flex;align-items:center;gap:5px;color:#cbd5e1;font-size:11px">音量 <input id="episodeVolume" class="episode-volume" type="range" min="0" max="1" step="0.05" value="1" aria-label="音量"></label>
           <select id="episodeSpeed" class="episode-control-select" aria-label="播放速度"><option value="0.75">0.75x</option><option value="1" selected>1.0x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="1.75">1.75x</option><option value="2">2.0x</option></select>
           <button class="episode-control-btn" id="episodePip" type="button">子母畫面</button>
-          <button class="episode-control-btn" id="episodeFullscreen" type="button">全螢幕</button>
+          <button class="episode-control-btn" id="episodeFullscreen" type="button">全螢幕</button><button class="episode-control-btn" id="episodeReset" type="button">重設進度</button>
         </div>
       </div>
     </div>`);
@@ -228,12 +235,26 @@ function installEpisodeControls(){
     }catch(error){byId('episodePlayerStatus').textContent='目前瀏覽器無法啟動子母畫面。';}
   });
   byId('episodeFullscreen').addEventListener('click',async()=>{
-    const target=video.closest('.episode-video-wrap');
+    const target=byId('episodePlayer');
     try{
       if(document.fullscreenElement)await document.exitFullscreen();
       else if(target&&target.requestFullscreen)await target.requestFullscreen();
       else if(video.webkitEnterFullscreen)video.webkitEnterFullscreen();
     }catch(error){byId('episodePlayerStatus').textContent='目前瀏覽器無法啟動全螢幕。';}
+  });
+  byId('episodeReset').addEventListener('click',()=>{
+    const positions=readVideoPositions();
+    Object.keys(positions).forEach(key=>{if(key.startsWith(activeAnimeId+'|'))delete positions[key];});
+    localStorage.setItem(VIDEO_POSITION_KEY,JSON.stringify(positions));
+    const progress=readEpisodeProgress();
+    progress[activeAnimeId]=0;
+    saveEpisodeProgress(progress);
+    video.currentTime=0;
+    const status=byId('episodePlayerStatus');
+    status.textContent='本作品的集數進度與播放位置已重設，可以從頭測試。';
+    const grid=document.getElementById('episodeGrid');
+    if(grid)grid.querySelectorAll('[data-episode]').forEach(button=>button.classList.remove('is-last-watched'));
+    updateEpisodeControls();
   });
   ['play','pause','timeupdate','loadedmetadata','durationchange','volumechange','ratechange','ended'].forEach(name=>video.addEventListener(name,updateEpisodeControls));
   updateEpisodeControls();
