@@ -490,7 +490,7 @@ function renderDetail(anime, relations, allAnime){
     const grid=document.getElementById('episodeGrid');
     const syncMovieWatched=()=>{
       const watched=Number(readEpisodeProgress()[anime.anime_id])===1;
-      grid.innerHTML='<button type="button" class="episode-button'+(watched?' is-last-watched':'')+'" data-movie-episode="1" aria-pressed="'+watched+'">'+(watched?'✓ 第1集':'第1集')+'</button>';
+      grid.innerHTML='<button type="button" class="episode-button'+(watched?' is-last-watched':'')+'" data-movie-episode="1" aria-pressed="'+watched+'">第1集</button>';
     };
     syncMovieWatched();
     grid.addEventListener('click',event=>{
