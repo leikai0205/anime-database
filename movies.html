@@ -18,13 +18,13 @@
 .movie-tools input,.movie-tools select{width:100%;min-width:0}
 .movie-summary{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 16px;color:var(--muted);font-size:12px}
 .movie-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:20px 15px}
-.movie-card{min-width:0;display:block;color:inherit}
+.movie-card{min-width:0;display:flex;color:inherit}.movie-card>a{display:flex;flex:1;flex-direction:column;color:inherit}
 .movie-poster{position:relative;aspect-ratio:3/4;overflow:hidden;border-radius:11px;border:1px solid var(--line);background:linear-gradient(145deg,#25264b,#12192d,#322044)}
 .movie-poster img{width:100%;height:100%;display:block;object-fit:cover;transition:transform .25s}
 .movie-card:hover .movie-poster img{transform:scale(1.045)}
 .movie-poster.no-image{display:grid;place-items:center;color:var(--purple);font-size:36px}
 .movie-name{font-size:13px;font-weight:600;line-height:1.5;margin-top:9px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:39px}
-.movie-meta{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.6}
+.movie-meta{font-size:11px;color:var(--muted);margin-top:auto;padding-top:7px;line-height:1.6}
 .movie-pagination{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-top:28px}
 .movie-page-btn{border:1px solid var(--line);background:#151c31;color:#c4cbe2;border-radius:8px;padding:8px 12px;cursor:pointer;font:inherit;font-size:12px}
 .movie-page-btn:hover,.movie-page-btn.active{border-color:var(--purple);background:#282448;color:#fff}
@@ -92,8 +92,8 @@ function renderMovies(){
     const image=text(movie['圖片網址']);
     const poster=image?'<div class="movie-poster"><img src="'+esc(image)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentElement.classList.add(\'no-image\');this.remove();"></div>':'<div class="movie-poster no-image">✦</div>';
     const date=releaseDate(movie),jpYear=text(movie['日本上映年份']),twDate=text(movie['台灣上映日期']),twYear=text(movie['台灣上映年份']);
-    const jpLine=date?'日本上映 '+date:jpYear?'日本上映年份 '+jpYear:'';
-    const twLine=twDate?'台灣上映 '+twDate:twYear?'台灣上映年份 '+twYear:'';
+    const jpLine=date?'日映 '+date:jpYear?'日映年份 '+jpYear:'';
+    const twLine=twDate?'台映 '+twDate:twYear?'台映年份 '+twYear:'';
     const meta=(jpLine?'<div>'+esc(jpLine)+'</div>':'')+(twLine?'<div>'+esc(twLine)+'</div>':'')||'<div>上映日期未提供</div>';
     return '<article class="movie-card"><a href="anime.html?id='+id+'">'+poster+'<div class="movie-name" title="'+esc(title)+'">'+esc(title)+'</div><div class="movie-meta">'+meta+'</div></a></article>';
   }).join('');
