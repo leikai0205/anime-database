@@ -26,12 +26,13 @@
 .movie-name{font-size:13px;font-weight:600;line-height:1.5;margin-top:9px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:39px}
 .movie-meta{font-size:11px;color:var(--muted);margin-top:auto;padding-top:7px;line-height:1.6}
 .movie-pagination{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-top:28px}
+.movie-year-section{margin-top:38px}.movie-year-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}.movie-year-tile{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:inherit;text-align:left;cursor:pointer;font:inherit}.movie-year-tile:hover,.movie-year-tile.active{border-color:var(--purple);background:var(--panel2)}.movie-year-tile strong{font-size:16px}.movie-year-tile span{font-size:12px;color:var(--muted)}
 .movie-page-btn{border:1px solid var(--line);background:#151c31;color:#c4cbe2;border-radius:8px;padding:8px 12px;cursor:pointer;font:inherit;font-size:12px}
 .movie-page-btn:hover,.movie-page-btn.active{border-color:var(--purple);background:#282448;color:#fff}
 .movie-page-btn:disabled{opacity:.35;cursor:not-allowed}
 @media(max-width:1000px){.movie-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
-@media(max-width:800px){.movie-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.movie-tools{grid-template-columns:1fr 1fr}.movie-tools input{grid-column:1/-1}}
-@media(max-width:560px){.movie-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 11px}.movie-name{font-size:12px}.movie-summary{align-items:flex-start;flex-direction:column}.movie-hero{padding:22px}}
+@media(max-width:800px){.movie-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.movie-year-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.movie-tools{grid-template-columns:1fr 1fr}.movie-tools input{grid-column:1/-1}}
+@media(max-width:560px){.movie-year-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.movie-year-tile{padding:11px 9px}.movie-year-tile strong{font-size:14px}.movie-year-tile span{font-size:10px}.movie-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 11px}.movie-name{font-size:12px}.movie-summary{align-items:flex-start;flex-direction:column}.movie-hero{padding:22px}}
 </style>
 </head>
 <body>
@@ -65,6 +66,11 @@
     <div class="movie-summary"><span id="movieCount">正在讀取劇場版資料…</span><span id="moviePageInfo"></span></div>
     <div id="movieGrid" class="movie-grid"><div class="empty" style="grid-column:1/-1">正在載入劇場版資料…</div></div>
     <div id="moviePagination" class="movie-pagination"></div>
+  </section>
+  <section class="movie-year-section" id="movieYearIndex">
+    <h2 class="section-title">年份索引</h2>
+    <p class="lead">依照上映年份尋找劇場版作品。</p>
+    <div class="movie-year-grid" id="movieYearGrid"><div class="empty" style="grid-column:1/-1">正在載入年份索引…</div></div>
   </section>
 </main>
 <footer>ANIME ARCHIVE · YOUR PERSONAL ANIME DATABASE</footer>
@@ -103,6 +109,7 @@ function renderMovies(){
   btn.push('<button class="movie-page-btn" data-page="'+(currentPage+1)+'"'+(currentPage===pages?' disabled':'')+'>下一頁</button>');
   $('moviePagination').innerHTML=btn.join('');
 }
+function renderMovieYearIndex(){const counts=new Map();allMovies.forEach(movie=>{const y=movieYear(movie);if(y)counts.set(y,(counts.get(y)||0)+1);});const years=[...counts.keys()].sort((a,b)=>Number(b)-Number(a));$('movieYearGrid').innerHTML=years.map(y=>'<button type="button" class="movie-year-tile'+($('movieYear').value===y?' active':'')+'" data-year="'+esc(y)+'"><strong>'+esc(y)+' 年</strong><span>'+counts.get(y).toLocaleString('zh-TW')+' 部</span></button>').join('')+(!years.length?'<div class="empty">目前沒有年份資料。</div>':'');}
 function applyMovieFilters(){
   const q=$('movieSearchMain').value.trim().toLocaleLowerCase(),year=$('movieYear').value;
   const unknownYear=year==='__unknown';
@@ -119,6 +126,7 @@ async function loadMovies(){
     const years=[...new Set(allMovies.map(movieYear).filter(Boolean))].sort((a,b)=>Number(b)-Number(a));
     $('movieYear').innerHTML='<option value="">全部年份</option>'+years.map(year=>'<option value="'+year+'">'+year+' 年</option>').join('')+'<option value="__unknown">年份未提供</option>';
     $('movieCount').textContent='資料載入完成：'+allMovies.length.toLocaleString('zh-TW')+' 部';
+    renderMovieYearIndex();
     applyMovieFilters();
   }catch(error){
     $('movieCount').textContent='劇場版資料載入失敗';
@@ -127,7 +135,8 @@ async function loadMovies(){
   }
 }
 searchInputs.forEach(input=>input.addEventListener('input',()=>{const value=input.value;searchInputs.forEach(other=>{if(other!==input)other.value=value;});applyMovieFilters();}));
-$('movieYear').addEventListener('change',applyMovieFilters);
+$('movieYear').addEventListener('change',()=>{renderMovieYearIndex();applyMovieFilters();});
+$('movieYearGrid').addEventListener('click',event=>{const tile=event.target.closest('button[data-year]');if(!tile)return;$('movieYear').value=tile.dataset.year;renderMovieYearIndex();applyMovieFilters();document.querySelector('.movie-tools').scrollIntoView({behavior:'smooth',block:'start'});});
 $('movieSort').addEventListener('change',applyMovieFilters);
 $('moviePagination').addEventListener('click',event=>{const button=event.target.closest('button[data-page]');if(!button||button.disabled)return;currentPage=Number(button.dataset.page);renderMovies();document.querySelector('.panel').scrollIntoView({behavior:'smooth',block:'start'});});
 loadMovies();
