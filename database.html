@@ -27,6 +27,19 @@
 @media(max-width:1000px){.db-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:800px){.db-toolbar{grid-template-columns:repeat(3,150px)}.db-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:560px){.db-card-meta{flex-direction:column;align-items:flex-start}.db-card-meta span+span::before{content:none}.db-toolbar{padding:12px 10px}.db-filter-groups{gap:10px}.db-filter-group{grid-template-columns:48px minmax(0,1fr);gap:7px}.db-filter-heading{font-size:12px;padding:6px 0}.db-filter-options{gap:5px 4px}.db-chip{font-size:12px;padding:6px 9px}.db-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 11px}.db-card-name{font-size:12px}.db-summary{align-items:flex-start;flex-direction:column}.db-filter-heading{padding:9px 11px}.db-filter-options{padding:0 11px 11px;gap:7px}.db-chip{padding:7px 9px}}
+
+/* 篩選區：取消每一列的灰色粗框，改由整體細框與主題色呈現 */
+.db-toolbar{display:block!important;border:1px solid var(--theme-accent)!important;background:var(--panel)!important;box-shadow:none!important}
+.db-filter-group{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important}
+.db-filter-heading{color:var(--text)!important}
+.db-chip{border:1px solid transparent!important}
+.db-chip:hover{border-color:var(--theme-accent)!important;background:var(--theme-accent-soft)!important;color:var(--text)!important}
+.db-chip.active{border:1px solid var(--theme-accent)!important;background:var(--theme-accent-soft)!important;color:var(--text)!important}
+html[data-mode="light"] .db-toolbar{background:rgba(255,255,255,.82)!important;border:1px solid var(--theme-accent)!important}
+html[data-mode="light"] .db-filter-group{background:transparent!important;border:0!important;box-shadow:none!important}
+html[data-mode="light"] .db-chip{background:transparent!important;border-color:transparent!important;color:var(--text)!important}
+html[data-mode="light"] .db-chip.active{background:var(--theme-accent-soft)!important;border:1px solid var(--theme-accent)!important;color:var(--text)!important}
+
 </style>
 <link rel="stylesheet" href="theme.css?v=20261205-3">
 </head>
