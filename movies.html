@@ -78,7 +78,7 @@ function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function releaseDate(movie){return text(movie['首播日期']);}
 function movieYear(movie){const m=releaseDate(movie).match(/^(\d{4})/);return m?m[1]:'';}
 function searchValue(movie){return [movie['中文名稱'],movie['日文名稱'],movie['其他名稱'],movie['製作公司'],movie['作品簡介']].map(text).join(' ').toLocaleLowerCase();}
-function sortMovies(items){const mode=$('movieSort').value;return items.sort((a,b)=>{const da=releaseDate(a),db=releaseDate(b);if(mode==='name')return text(a['中文名稱']||a['日文名稱']).localeCompare(text(b['中文名稱']||b['日文名稱']),'zh-Hant');if(!da&&!db)return 0;if(!da)return 1;if(!db)return -1;return mode==='oldest'?da.localeCompare(db):db.localeCompare(da);});}
+function sortMovies(items){const mode=$('movieSort').value;const key=m=>releaseDate(m)||((text(m['日本上映年份'])||text(m['台灣上映年份']))+'-00-00');return items.sort((a,b)=>{const da=key(a),db=key(b);if(mode==='name')return text(a['中文名稱']||a['日文名稱']).localeCompare(text(b['中文名稱']||b['日文名稱']),'zh-Hant');if(!da&&!db)return 0;if(!da)return 1;if(!db)return -1;return mode==='oldest'?da.localeCompare(db):db.localeCompare(da);});}
 function renderMovies(){
   const total=filteredMovies.length,pages=Math.max(1,Math.ceil(total/PAGE_SIZE));
   currentPage=Math.min(currentPage,pages);
@@ -91,8 +91,10 @@ function renderMovies(){
     const title=text(movie['中文名稱'])||text(movie['日文名稱'])||'未命名作品';
     const image=text(movie['圖片網址']);
     const poster=image?'<div class="movie-poster"><img src="'+esc(image)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentElement.classList.add(\'no-image\');this.remove();"></div>':'<div class="movie-poster no-image">✦</div>';
-    const date=releaseDate(movie);
-    const meta=date?'日本上映 '+esc(date):'日本上映日期未提供';
+    const date=releaseDate(movie),jpYear=text(movie['日本上映年份']),twDate=text(movie['台灣上映日期']),twYear=text(movie['台灣上映年份']);
+    const metaParts=[date?'日本上映 '+date:jpYear?'日本上映年份 '+jpYear:twYear?'台灣上映年份 '+twYear:'上映年份未提供'];
+    if(twDate)metaParts.push('台灣上映 '+twDate);else if(twYear&&jpYear)metaParts.push('台灣 '+twYear);
+    const meta=metaParts.map(esc).join(' · ');
     return '<a class="movie-card" href="anime.html?id='+id+'">'+poster+'<div class="movie-name" title="'+esc(title)+'">'+esc(title)+'</div><div class="movie-meta">'+meta+'</div></a>';
   }).join('');
   const btn=['<button class="movie-page-btn" data-page="'+(currentPage-1)+'"'+(currentPage===1?' disabled':'')+'>上一頁</button>'];
