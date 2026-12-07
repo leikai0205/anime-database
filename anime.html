@@ -30,6 +30,8 @@
 .detail-info .info:nth-child(4n){--info-accent:#fb7185}
 .detail-info .info small{display:block;color:var(--info-accent);font-size:12px;margin-bottom:6px}
 .detail-info .info{color:#edf0ff;font-size:15px;font-weight:600}
+.detail-info.movie-info .info:nth-child(4){grid-column:span 3;white-space:nowrap;overflow-wrap:normal;font-size:14px}
+@media(max-width:700px){.detail-info.movie-info .info:nth-child(4){grid-column:span 2}}
 .detail-tags{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
 .detail-tags .chip{cursor:default;border:1px solid transparent;padding:7px 11px;border-radius:9px;font-size:12px;font-weight:600}
 .detail-tags .chip:nth-child(8n+1){background:rgba(248,113,113,.15);border-color:rgba(248,113,113,.42);color:#fca5a5}
@@ -478,7 +480,7 @@ function renderDetail(anime, relations, allAnime){
     '<div class="detail-layout">'+poster+
       '<div class="detail-right">'+
       '<section class="detail-description-panel"><h2 class="section-title">故事簡介</h2><p class="detail-description">'+escapeHtml(textValue(anime['作品簡介'])||'目前沒有作品簡介。')+'</p></section>'+
-      '<div class="detail-info">'+fields.map(([label,value])=>'<div class="info"><small>'+label+'</small>'+escapeHtml(textValue(value)||'尚無資料')+'</div>').join('')+'</div>'+
+      '<div class="detail-info'+(isMovie?' movie-info':'')+'">'+fields.map(([label,value])=>'<div class="info"><small>'+label+'</small>'+escapeHtml(textValue(value)||'尚無資料')+'</div>').join('')+'</div>'+
       (tags.length?'<div class="detail-classification"><div class="detail-classification-label">分類</div><div class="detail-tags">'+tags.map(tag=>'<span class="chip">'+escapeHtml(tag)+'</span>').join('')+'</div></div>':'')+
       '</div></div>'+
     (related.length?'<section class="panel detail-section"><h2 class="section-title">系列作品</h2><div class="detail-series">'+related.map(item=>'<a class="series-card" href="anime.html?id='+encodeURIComponent(textValue(item.anime_id))+'">'+(textValue(item['圖片網址'])?'<img src="'+escapeHtml(item['圖片網址'])+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'<div class="poster">✦</div>')+'<div class="series-name">'+escapeHtml(textValue(item['中文名稱'])||textValue(item['日文名稱'])||'未命名作品')+'</div><div class="series-meta">'+escapeHtml(textValue(item['所屬年份']))+'</div></a>').join('')+'</div></section>':'')+
