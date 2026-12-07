@@ -43,6 +43,22 @@ html[data-mode="light"] .db-chip.active{background:var(--theme-accent-soft)!impo
  .season-intro{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0}
 .season-intro .lead{margin:0}
 .season-intro .eyebrow{font-size:10px;letter-spacing:1.4px;opacity:.7}
+
+/* 手機版篩選區：分類、年份與季度緊湊排列 */
+@media(max-width:560px){
+  .db-toolbar{padding:9px 8px!important}
+  .db-filter-groups{gap:5px!important}
+  .db-filter-group{grid-template-columns:35px minmax(0,1fr)!important;gap:5px!important}
+  .db-filter-heading{font-size:11px!important;padding:5px 0!important}
+  .db-filter-options{padding:0!important;gap:3px 2px!important}
+  .db-chip{font-size:10px!important;padding:5px 1px!important;min-width:0}
+  .db-filter-group[data-group="category"] .db-filter-options,
+  .db-filter-group[data-group="quarter"] .db-filter-options{display:flex!important;flex-wrap:nowrap!important}
+  .db-filter-group[data-group="category"] .db-chip,
+  .db-filter-group[data-group="quarter"] .db-chip{flex:1 1 0!important;text-align:center}
+  .db-filter-group[data-group="year"] .db-filter-options{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important}
+  .db-filter-group[data-group="year"] .db-chip{text-align:center;width:100%;white-space:nowrap}
+}
 </style>
 <link rel="stylesheet" href="theme.css?v=20261205-3">
 </head>
