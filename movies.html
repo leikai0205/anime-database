@@ -82,7 +82,8 @@ const searchInputs=[$('movieSearch'),$('movieSearchMain')];
 function text(v){return String(v??'').trim();}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function releaseDate(movie){return text(movie['首播日期']);}
-function movieYear(movie){const m=releaseDate(movie).match(/^(\d{4})/);return m?m[1]:text(movie['日本上映年份'])||text(movie['台灣上映年份']);}
+function movieYears(movie){const values=[releaseDate(movie),text(movie['日本上映年份']),text(movie['台灣上映年份']),text(movie['所屬年份'])];const years=new Set();values.forEach(value=>{const re=/(?:^|[^0-9])(\d{4})(?=$|[^0-9])/g;let m;while((m=re.exec(value))!==null)years.add(m[1]);});return [...years].sort();}
+function movieYear(movie){return movieYears(movie)[0]||'';}
 function searchValue(movie){return [movie['中文名稱'],movie['日文名稱'],movie['其他名稱'],movie['製作公司'],movie['作品簡介']].map(text).join(' ').toLocaleLowerCase();}
 function sortMovies(items){const mode=$('movieSort').value;const key=m=>releaseDate(m)||((text(m['日本上映年份'])||text(m['台灣上映年份']))+'-00-00');return items.sort((a,b)=>{const da=key(a),db=key(b);if(mode==='name')return text(a['中文名稱']||a['日文名稱']).localeCompare(text(b['中文名稱']||b['日文名稱']),'zh-Hant');if(!da&&!db)return 0;if(!da)return 1;if(!db)return -1;return mode==='oldest'?da.localeCompare(db):db.localeCompare(da);});}
 function renderMovies(){
@@ -109,11 +110,11 @@ function renderMovies(){
   btn.push('<button class="movie-page-btn" data-page="'+(currentPage+1)+'"'+(currentPage===pages?' disabled':'')+'>下一頁</button>');
   $('moviePagination').innerHTML=btn.join('');
 }
-function renderMovieYearIndex(){const counts=new Map();allMovies.forEach(movie=>{const y=movieYear(movie);if(y)counts.set(y,(counts.get(y)||0)+1);});const years=[...counts.keys()].sort((a,b)=>Number(b)-Number(a));$('movieYearGrid').innerHTML=years.map(y=>'<button type="button" class="movie-year-tile'+($('movieYear').value===y?' active':'')+'" data-year="'+esc(y)+'"><strong>'+esc(y)+' 年</strong><span>'+counts.get(y).toLocaleString('zh-TW')+' 部</span></button>').join('')+(!years.length?'<div class="empty">目前沒有年份資料。</div>':'');}
+function renderMovieYearIndex(){const counts=new Map();allMovies.forEach(movie=>{movieYears(movie).forEach(y=>counts.set(y,(counts.get(y)||0)+1));});const years=[...counts.keys()].sort((a,b)=>Number(b)-Number(a));$('movieYearGrid').innerHTML=years.map(y=>'<button type="button" class="movie-year-tile'+($('movieYear').value===y?' active':'')+'" data-year="'+esc(y)+'"><strong>'+esc(y)+' 年</strong><span>'+counts.get(y).toLocaleString('zh-TW')+' 部</span></button>').join('')+(!years.length?'<div class="empty">目前沒有年份資料。</div>':'');}
 function applyMovieFilters(){
   const q=$('movieSearchMain').value.trim().toLocaleLowerCase(),year=$('movieYear').value;
   const unknownYear=year==='__unknown';
-  filteredMovies=sortMovies(allMovies.filter(movie=>(!year||(unknownYear?!movieYear(movie):movieYear(movie)===year))&&(!q||searchValue(movie).includes(q))));
+  filteredMovies=sortMovies(allMovies.filter(movie=>(!year||(unknownYear?!movieYears(movie).length:movieYears(movie).includes(year)))&&(!q||searchValue(movie).includes(q))));
   currentPage=1;renderMovies();
 }
 async function loadMovies(){
@@ -123,7 +124,7 @@ async function loadMovies(){
     const data=await response.json();
     if(!Array.isArray(data))throw new Error('劇場版 JSON 格式不正確');
     allMovies=data;
-    const years=[...new Set(allMovies.map(movieYear).filter(Boolean))].sort((a,b)=>Number(b)-Number(a));
+    const years=[...new Set(allMovies.flatMap(movieYears))].sort((a,b)=>Number(b)-Number(a));
     $('movieYear').innerHTML='<option value="">全部年份</option>'+years.map(year=>'<option value="'+year+'">'+year+' 年</option>').join('')+'<option value="__unknown">年份未提供</option>';
     $('movieCount').textContent='資料載入完成：'+allMovies.length.toLocaleString('zh-TW')+' 部';
     renderMovieYearIndex();
