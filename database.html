@@ -18,7 +18,7 @@
 .db-card:hover .db-poster img{transform:scale(1.045)}
 .db-poster.no-image{display:grid;place-items:center;color:var(--purple);font-size:36px}
 .db-card-name{font-size:13px;font-weight:600;line-height:1.5;margin-top:9px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:39px}
-.db-card-meta{font-size:11px;color:var(--muted);margin-top:auto;padding-top:7px;line-height:1.5;display:flex;flex-direction:column;gap:2px}
+.db-card-meta{font-size:11px;color:var(--muted);margin-top:auto;padding-top:7px;line-height:1.5;display:flex;flex-direction:row;flex-wrap:wrap;gap:0}.db-card-meta span+span::before{content:' · '}
 .db-pagination{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-top:28px}
 .db-page-btn{border:1px solid var(--line);background:#151c31;color:#c4cbe2;border-radius:8px;padding:8px 12px;cursor:pointer;font:inherit;font-size:12px}
 .db-page-btn:hover,.db-page-btn.active{border-color:var(--purple);background:#282448;color:#fff}
@@ -26,7 +26,7 @@
 .db-status{grid-column:1/-1}
 @media(max-width:1000px){.db-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:800px){.db-toolbar{grid-template-columns:repeat(3,150px)}.db-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:560px){.db-toolbar{grid-template-columns:repeat(3,150px)}.db-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 11px}.db-card-name{font-size:12px}.db-summary{align-items:flex-start;flex-direction:column}.db-filter-heading{padding:9px 11px}.db-filter-options{padding:0 11px 11px;gap:7px}.db-chip{padding:7px 9px}}
+@media(max-width:560px){.db-card-meta{flex-direction:column;align-items:flex-start}.db-card-meta span+span::before{content:none}.db-toolbar{grid-template-columns:repeat(3,150px)}.db-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 11px}.db-card-name{font-size:12px}.db-summary{align-items:flex-start;flex-direction:column}.db-filter-heading{padding:9px 11px}.db-filter-options{padding:0 11px 11px;gap:7px}.db-chip{padding:7px 9px}}
 </style>
 <link rel="stylesheet" href="theme.css?v=20261205-3">
 </head>
