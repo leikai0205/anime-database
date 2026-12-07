@@ -76,7 +76,7 @@ const searchInputs=[$('movieSearch'),$('movieSearchMain')];
 function text(v){return String(v??'').trim();}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function releaseDate(movie){return text(movie['首播日期']);}
-function movieYear(movie){const m=releaseDate(movie).match(/^(\d{4})/);return m?m[1]:'';}
+function movieYear(movie){const m=releaseDate(movie).match(/^(\d{4})/);return m?m[1]:text(movie['日本上映年份'])||text(movie['台灣上映年份']);}
 function searchValue(movie){return [movie['中文名稱'],movie['日文名稱'],movie['其他名稱'],movie['製作公司'],movie['作品簡介']].map(text).join(' ').toLocaleLowerCase();}
 function sortMovies(items){const mode=$('movieSort').value;const key=m=>releaseDate(m)||((text(m['日本上映年份'])||text(m['台灣上映年份']))+'-00-00');return items.sort((a,b)=>{const da=key(a),db=key(b);if(mode==='name')return text(a['中文名稱']||a['日文名稱']).localeCompare(text(b['中文名稱']||b['日文名稱']),'zh-Hant');if(!da&&!db)return 0;if(!da)return 1;if(!db)return -1;return mode==='oldest'?da.localeCompare(db):db.localeCompare(da);});}
 function renderMovies(){
