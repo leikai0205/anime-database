@@ -103,7 +103,8 @@ function renderMovies(){
 }
 function applyMovieFilters(){
   const q=$('movieSearchMain').value.trim().toLocaleLowerCase(),year=$('movieYear').value;
-  filteredMovies=sortMovies(allMovies.filter(movie=>(!year||movieYear(movie)===year)&&(!q||searchValue(movie).includes(q))));
+  const unknownYear=year==='__unknown';
+  filteredMovies=sortMovies(allMovies.filter(movie=>(!year||(unknownYear?!movieYear(movie):movieYear(movie)===year))&&(!q||searchValue(movie).includes(q))));
   currentPage=1;renderMovies();
 }
 async function loadMovies(){
@@ -124,7 +125,7 @@ async function loadMovies(){
   }
 }
 searchInputs.forEach(input=>input.addEventListener('input',()=>{const value=input.value;searchInputs.forEach(other=>{if(other!==input)other.value=value;});applyMovieFilters();}));
-$('movieYear').addEventListener('change',()=>{if($('movieYear').value==='__unknown'){filteredMovies=sortMovies(allMovies.filter(movie=>!movieYear(movie)));currentPage=1;renderMovies();}else applyMovieFilters();});
+$('movieYear').addEventListener('change',applyMovieFilters);
 $('movieSort').addEventListener('change',applyMovieFilters);
 $('moviePagination').addEventListener('click',event=>{const button=event.target.closest('button[data-page]');if(!button||button.disabled)return;currentPage=Number(button.dataset.page);renderMovies();document.querySelector('.panel').scrollIntoView({behavior:'smooth',block:'start'});});
 loadMovies();
