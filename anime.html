@@ -487,7 +487,7 @@ function renderDetail(anime, relations, allAnime){
   const totalEpisodes=Math.max(0,Math.floor(Number(anime['總集數'])||0));
   const airedEpisodes=Math.max(0,Math.floor(Number(anime['已播出集數'])||0));
   const episodeCount=Math.max(totalEpisodes,airedEpisodes);
-  if(episodeCount>0){
+  if(!isMovie&&episodeCount>0){
     const progress=readEpisodeProgress();
     const lastWatched=Math.max(0,Math.min(episodeCount,Number(progress[anime.anime_id])||0));
     const grid=document.getElementById('episodeGrid');
