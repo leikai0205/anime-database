@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>劇場版｜ANIME ARCHIVE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="pages.css?v=20261205-5">
+<link rel="stylesheet" href="theme.css?v=20261205-3">
+<style>
+.movie-hero{padding:26px 30px;border:1px solid rgba(167,139,250,.22);border-radius:18px;background:radial-gradient(circle at 85% 20%,rgba(96,165,250,.18),transparent 34%),linear-gradient(120deg,#171a38,#11172b 75%);margin-bottom:24px}
+.movie-hero .eyebrow{color:#c4b5fd;font-size:10px;letter-spacing:3px;font-weight:700}
+.movie-hero h1{font-size:clamp(26px,4vw,38px);margin:8px 0}
+.movie-hero p{color:var(--muted);font-size:13px;margin:0;line-height:1.8}
+.movie-tools{display:grid;grid-template-columns:minmax(220px,1fr) 180px 180px;gap:10px;margin:22px 0 14px}
+.movie-tools input,.movie-tools select{width:100%;min-width:0}
+.movie-summary{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 16px;color:var(--muted);font-size:12px}
+.movie-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:20px 15px}
+.movie-card{min-width:0;display:block;color:inherit}
+.movie-poster{position:relative;aspect-ratio:3/4;overflow:hidden;border-radius:11px;border:1px solid var(--line);background:linear-gradient(145deg,#25264b,#12192d,#322044)}
+.movie-poster img{width:100%;height:100%;display:block;object-fit:cover;transition:transform .25s}
+.movie-card:hover .movie-poster img{transform:scale(1.045)}
+.movie-poster.no-image{display:grid;place-items:center;color:var(--purple);font-size:36px}
+.movie-name{font-size:13px;font-weight:600;line-height:1.5;margin-top:9px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:39px}
+.movie-meta{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.6}
+.movie-pagination{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-top:28px}
+.movie-page-btn{border:1px solid var(--line);background:#151c31;color:#c4cbe2;border-radius:8px;padding:8px 12px;cursor:pointer;font:inherit;font-size:12px}
+.movie-page-btn:hover,.movie-page-btn.active{border-color:var(--purple);background:#282448;color:#fff}
+.movie-page-btn:disabled{opacity:.35;cursor:not-allowed}
+@media(max-width:1000px){.movie-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:800px){.movie-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.movie-tools{grid-template-columns:1fr 1fr}.movie-tools input{grid-column:1/-1}}
+@media(max-width:560px){.movie-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 11px}.movie-name{font-size:12px}.movie-summary{align-items:flex-start;flex-direction:column}.movie-hero{padding:22px}}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="index.html">ANIME ARCHIVE</a>
+  <nav>
+    <a href="index.html">首頁</a>
+    <a href="seasons.html">TV動漫</a>
+    <a class="active" href="movies.html">劇場版</a>
+    <a href="database.html">動漫資料庫</a>
+    <a href="watchlist.html">我的追番</a>
+  </nav>
+  <input class="search" id="movieSearch" type="search" placeholder="搜尋劇場版..." aria-label="搜尋劇場版">
+</header>
+<main class="wrap">
+  <section class="movie-hero">
+    <div class="eyebrow">ANIME ARCHIVE · MOVIE COLLECTION</div>
+    <h1>劇場版收藏</h1>
+    <p>從經典動畫電影到最新上映作品，依年份瀏覽與搜尋劇場版。</p>
+  </section>
+  <div class="movie-tools">
+    <input class="field" id="movieSearchMain" type="search" placeholder="搜尋中文、日文或其他名稱...">
+    <select class="select" id="movieYear"><option value="">全部年份</option></select>
+    <select class="select" id="movieSort">
+      <option value="newest">上映日期：新到舊</option>
+      <option value="oldest">上映日期：舊到新</option>
+      <option value="name">作品名稱：A-Z</option>
+    </select>
+  </div>
+  <section class="panel">
+    <div class="movie-summary"><span id="movieCount">正在讀取劇場版資料…</span><span id="moviePageInfo"></span></div>
+    <div id="movieGrid" class="movie-grid"><div class="empty" style="grid-column:1/-1">正在載入劇場版資料…</div></div>
+    <div id="moviePagination" class="movie-pagination"></div>
+  </section>
+</main>
+<footer>ANIME ARCHIVE · YOUR PERSONAL ANIME DATABASE</footer>
+<script>
+const PAGE_SIZE=48;
+const $=id=>document.getElementById(id);
+let allMovies=[],filteredMovies=[],currentPage=1;
+const searchInputs=[$('movieSearch'),$('movieSearchMain')];
+function text(v){return String(v??'').trim();}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function releaseDate(movie){return text(movie['首播日期']);}
+function movieYear(movie){const m=releaseDate(movie).match(/^(\d{4})/);return m?m[1]:'';}
+function searchValue(movie){return [movie['中文名稱'],movie['日文名稱'],movie['其他名稱'],movie['製作公司'],movie['作品簡介']].map(text).join(' ').toLocaleLowerCase();}
+function sortMovies(items){const mode=$('movieSort').value;return items.sort((a,b)=>{const da=releaseDate(a),db=releaseDate(b);if(mode==='name')return text(a['中文名稱']||a['日文名稱']).localeCompare(text(b['中文名稱']||b['日文名稱']),'zh-Hant');if(!da&&!db)return 0;if(!da)return 1;if(!db)return -1;return mode==='oldest'?da.localeCompare(db):db.localeCompare(da);});}
+function renderMovies(){
+  const total=filteredMovies.length,pages=Math.max(1,Math.ceil(total/PAGE_SIZE));
+  currentPage=Math.min(currentPage,pages);
+  const items=filteredMovies.slice((currentPage-1)*PAGE_SIZE,currentPage*PAGE_SIZE);
+  $('movieCount').textContent='找到 '+total.toLocaleString('zh-TW')+' 部劇場版';
+  $('moviePageInfo').textContent=total?'第 '+currentPage+' / '+pages+' 頁':'';
+  if(!items.length){$('movieGrid').innerHTML='<div class="empty" style="grid-column:1/-1">找不到符合條件的劇場版。</div>';$('moviePagination').innerHTML='';return;}
+  $('movieGrid').innerHTML=items.map(movie=>{
+    const id=encodeURIComponent(text(movie.anime_id));
+    const title=text(movie['中文名稱'])||text(movie['日文名稱'])||'未命名作品';
+    const image=text(movie['圖片網址']);
+    const poster=image?'<div class="movie-poster"><img src="'+esc(image)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentElement.classList.add(\'no-image\');this.remove();"></div>':'<div class="movie-poster no-image">✦</div>';
+    const date=releaseDate(movie);
+    const meta=date?'日本上映 '+esc(date):'日本上映日期未提供';
+    return '<a class="movie-card" href="anime.html?id='+id+'">'+poster+'<div class="movie-name" title="'+esc(title)+'">'+esc(title)+'</div><div class="movie-meta">'+meta+'</div></a>';
+  }).join('');
+  const btn=['<button class="movie-page-btn" data-page="'+(currentPage-1)+'"'+(currentPage===1?' disabled':'')+'>上一頁</button>'];
+  let first=Math.max(1,currentPage-2),last=Math.min(pages,first+4);first=Math.max(1,last-4);
+  for(let p=first;p<=last;p++)btn.push('<button class="movie-page-btn'+(p===currentPage?' active':'')+'" data-page="'+p+'">'+p+'</button>');
+  btn.push('<button class="movie-page-btn" data-page="'+(currentPage+1)+'"'+(currentPage===pages?' disabled':'')+'>下一頁</button>');
+  $('moviePagination').innerHTML=btn.join('');
+}
+function applyMovieFilters(){
+  const q=$('movieSearchMain').value.trim().toLocaleLowerCase(),year=$('movieYear').value;
+  filteredMovies=sortMovies(allMovies.filter(movie=>(!year||movieYear(movie)===year)&&(!q||searchValue(movie).includes(q))));
+  currentPage=1;renderMovies();
+}
+async function loadMovies(){
+  try{
+    const response=await fetch('data/movies.json',{cache:'no-store'});
+    if(!response.ok)throw new Error('劇場版資料尚未匯出到網站（HTTP '+response.status+'）');
+    const data=await response.json();
+    if(!Array.isArray(data))throw new Error('劇場版 JSON 格式不正確');
+    allMovies=data;
+    const years=[...new Set(allMovies.map(movieYear).filter(Boolean))].sort((a,b)=>Number(b)-Number(a));
+    $('movieYear').innerHTML='<option value="">全部年份</option>'+years.map(year=>'<option value="'+year+'">'+year+' 年</option>').join('')+'<option value="__unknown">年份未提供</option>';
+    $('movieCount').textContent='資料載入完成：'+allMovies.length.toLocaleString('zh-TW')+' 部';
+    applyMovieFilters();
+  }catch(error){
+    $('movieCount').textContent='劇場版資料載入失敗';
+    $('movieGrid').innerHTML='<div class="empty" style="grid-column:1/-1">目前尚未取得劇場版資料。請先執行 Google Apps Script 的劇場版資料匯出。<br>'+esc(error.message||error)+'</div>';
+    console.error(error);
+  }
+}
+searchInputs.forEach(input=>input.addEventListener('input',()=>{const value=input.value;searchInputs.forEach(other=>{if(other!==input)other.value=value;});applyMovieFilters();}));
+$('movieYear').addEventListener('change',()=>{if($('movieYear').value==='__unknown'){filteredMovies=sortMovies(allMovies.filter(movie=>!movieYear(movie)));currentPage=1;renderMovies();}else applyMovieFilters();});
+$('movieSort').addEventListener('change',applyMovieFilters);
+$('moviePagination').addEventListener('click',event=>{const button=event.target.closest('button[data-page]');if(!button||button.disabled)return;currentPage=Number(button.dataset.page);renderMovies();document.querySelector('.panel').scrollIntoView({behavior:'smooth',block:'start'});});
+loadMovies();
+</script>
+<script src="theme.js?v=20261205-3" defer></script>
+</body>
+</html>
