@@ -41,6 +41,15 @@
 .year-tile:hover{border-color:var(--accent,#8b9cff)}
 .year-tile strong{font-size:16px}.year-tile span{font-size:12px;color:var(--muted,#9aa4b2)}
 @media(max-width:800px){.anime-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.year-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+@media(orientation:landscape) and (max-height:500px){
+  .season-toolbar{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;overflow:hidden;width:100%}
+  .season-toolbar select{width:76px;min-width:76px;padding:7px 4px;font-size:12px}
+  .season-grid{display:flex!important;flex:1;min-width:0;gap:5px;flex-wrap:nowrap}
+  .season{flex:1;min-width:0;justify-content:center;gap:3px;padding:8px 4px;border-radius:7px}
+  .season b{font-size:12px}
+  .season span{font-size:10px}
+}
 @media(max-width:520px){body:not(.home-page) .season-grid{display:flex!important;grid-template-columns:none;flex-direction:row;flex-wrap:nowrap}.season-toolbar{display:flex;flex-wrap:nowrap;gap:5px;overflow:hidden}.season-toolbar select{width:68px;min-width:68px;padding:8px 3px;font-size:11px}.season-grid{gap:3px;min-width:0;flex:1}.season{flex:1;min-width:0;justify-content:center;gap:2px;padding:8px 1px;border-radius:7px}.season b{font-size:11px}.season span{font-size:9px}.anime-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.year-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 <link rel="stylesheet" href="theme.css?v=20261205-3">
