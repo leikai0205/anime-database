@@ -24,7 +24,7 @@
 .movie-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:20px 15px}
 .movie-card{min-width:0;display:flex;color:inherit}.movie-card>a{display:flex;flex:1;flex-direction:column;color:inherit}
 .movie-poster{position:relative;aspect-ratio:3/4;overflow:hidden;border-radius:11px;border:1px solid var(--line);background:linear-gradient(145deg,#25264b,#12192d,#322044)}
-.movie-poster img{width:100%;height:100%;display:block;object-fit:contain;transition:opacity .25s}
+.movie-poster img{width:100%;height:100%;display:block;object-fit:contain;transition:transform .25s ease,opacity .25s}.movie-poster:hover img{transform:scale(1.06)}
 
 .movie-poster.no-image{display:grid;place-items:center;color:var(--purple);font-size:36px}
 .movie-name{font-size:13px;font-weight:600;line-height:1.5;margin-top:9px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:39px}
