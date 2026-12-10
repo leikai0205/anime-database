@@ -512,7 +512,7 @@ async function loadHomepageWeekly() {
     const schedules = await scheduleResponse.json();
 
     const year = Number(season.slice(0,4));
-    const yearLists = await Promise.all([year - 1, year].map(y =>
+    const yearLists = await Promise.all([year - 1, year, year + 1].map(y =>
       fetch('data/anime/' + y + '.json').then(r => r.ok ? r.json() : []).catch(() => [])
     ));
     const lookup = new Map();
