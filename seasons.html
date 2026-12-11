@@ -53,6 +53,28 @@ body:not(.home-page) .season-grid{display:flex;flex-direction:row;flex-wrap:nowr
   .season span{font-size:10px}
 }
 @media(max-width:520px){body:not(.home-page) .season-grid{display:flex!important;grid-template-columns:none;flex-direction:row;flex-wrap:nowrap}.season-toolbar{display:flex;flex-wrap:nowrap;gap:5px;overflow:hidden}.season-toolbar select{width:68px;min-width:68px;padding:8px 3px;font-size:11px}.season-grid{gap:3px;min-width:0;flex:1}.season{flex:1;min-width:0;justify-content:center;gap:2px;padding:8px 1px;border-radius:7px}.season b{font-size:11px}.season span{font-size:9px}.anime-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.year-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* 四季按鈕平均填滿季度選擇區，依可用寬度自動縮放並保持置中 */
+.season-toolbar{overflow:visible}
+.season-grid,
+body:not(.home-page) .season-grid{
+  flex:1 1 0;
+  width:100%;
+  min-width:0;
+  display:flex;
+  flex-direction:row;
+  flex-wrap:nowrap;
+  justify-content:center;
+  gap:clamp(4px,1vw,12px);
+}
+.season-grid .season{
+  flex:1 1 0;
+  min-width:0;
+  justify-content:center;
+  padding:clamp(7px,1vw,12px) clamp(4px,1vw,12px);
+}
+.season-grid .season b{font-size:clamp(11px,1.1vw,14px)}
+.season-grid .season span{font-size:clamp(9px,.9vw,12px)}
 </style>
 <link rel="stylesheet" href="theme.css?v=20261205-3">
 </head>
