@@ -61,20 +61,21 @@ main {max-width:1400px;margin:auto;padding:38px 5% 70px}
 .hero h1 {font-size:clamp(30px,4vw,48px);margin:13px 0 10px;line-height:1.25}
 .hero p {color:#a4acc8;font-size:14px;margin:0}
 .hero-art {
-  width:clamp(90px,16vw,190px);
-  aspect-ratio:1;
-  height:auto;
+  align-self:stretch;
+  width:clamp(140px,19vw,230px);
+  min-height:0;
   flex-shrink:0;
   border-radius:50%;
-  display:grid;
-  place-items:center;
+  display:flex;
+  align-items:center;
+  justify-content:center;
   background:radial-gradient(circle,rgba(167,139,250,.24),rgba(96,165,250,.05) 65%,transparent 70%);
   filter:drop-shadow(0 0 30px rgba(167,139,250,.3));
 }
 .hero-art img {
   display:block;
-  width:72%;
-  height:72%;
+  width:100%;
+  height:100%;
   object-fit:contain;
 }
 .section {margin-top:48px}
@@ -172,7 +173,7 @@ footer {
   .anime-meta {flex-direction:column;align-items:flex-start;}
   main {padding-top:22px}
   .hero {min-height:190px;padding:26px 22px}
-  .hero-art {width:clamp(90px,22vw,120px)}
+  .hero-art {width:clamp(110px,27vw,145px)}
   .hero h1 {font-size:23px}
   .hero p {font-size:12px;line-height:1.7}
   .section {margin-top:36px}
