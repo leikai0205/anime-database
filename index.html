@@ -449,9 +449,8 @@ function updateWeeklyCountdowns() {
   document.querySelectorAll('[data-countdown-target]').forEach(node => {
     const remaining = Number(node.dataset.countdownTarget) - now;
     if (remaining <= 0) {
-      node.textContent = node.dataset.fallbackTime || '';
-      node.hidden = false;
-      node.classList.remove('anime-meta-countdown');
+      node.textContent = '';
+      node.hidden = true;
     } else {
       node.textContent = formatCountdown(remaining);
       node.hidden = false;
@@ -525,34 +524,29 @@ function renderWeeklyDay(dayNumber) {
       : (/^\d+(?:\.\d+)?$/.test(episodeValue) ? '第' + episodeValue + '集' : episodeValue);
     const isCrossSeason = String(row['跨季標記'] || '').trim() === '跨季';
 
+    // 第一行：星期、播出時間、跨季標記
     const timeLine = document.createElement('div');
     timeLine.className = 'anime-meta-time';
-    const weekday = document.createElement('span');
-    weekday.textContent = weekdayLabel;
-    timeLine.appendChild(weekday);
-
-    const timeDisplay = document.createElement('span');
-    if (countdownActive) {
-      timeDisplay.className = 'anime-meta-countdown';
-      timeDisplay.dataset.countdownTarget = String(targetTime);
-      timeDisplay.dataset.fallbackTime = timeValue;
-      timeDisplay.textContent = formatCountdown(targetTime - Date.now());
-    } else {
-      timeDisplay.textContent = timeValue || '時間未定';
-    }
-    timeLine.appendChild(timeDisplay);
-
-    if (isCrossSeason) {
-      const crossSeason = document.createElement('span');
-      crossSeason.textContent = '· 跨季';
-      timeLine.appendChild(crossSeason);
-    }
+    timeLine.textContent = [weekdayLabel, timeValue].filter(Boolean).join(' ') || '播出時間未定';
+    if (isCrossSeason) timeLine.textContent += ' · 跨季';
     meta.appendChild(timeLine);
 
-    if (episodeLabel) {
+    // 第二行：倒數時間與集數
+    if (episodeLabel || countdownActive) {
       const detailLine = document.createElement('div');
       detailLine.className = 'anime-meta-detail';
-      detailLine.textContent = episodeLabel;
+      if (countdownActive) {
+        const countdown = document.createElement('span');
+        countdown.className = 'anime-meta-countdown';
+        countdown.dataset.countdownTarget = String(targetTime);
+        countdown.textContent = formatCountdown(targetTime - Date.now());
+        detailLine.appendChild(countdown);
+      }
+      if (episodeLabel) {
+        const episode = document.createElement('span');
+        episode.textContent = episodeLabel;
+        detailLine.appendChild(episode);
+      }
       meta.appendChild(detailLine);
     }
 
