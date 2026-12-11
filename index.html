@@ -430,7 +430,7 @@ function getTaipeiDateInfo() {
 }
 
 function getTaipeiScheduleTimestamp(timeValue) {
-  const match = String(timeValue || '').trim().match(/^(\\d{1,2}):(\\d{2})$/);
+  const match = String(timeValue || '').trim().match(/^(\d{1,2}):(\d{2})$/);
   if (!match) return 0;
   const hour = Number(match[1]), minute = Number(match[2]);
   if (hour > 23 || minute > 59) return 0;
@@ -514,14 +514,14 @@ function renderWeeklyDay(dayNumber) {
     const weekdayLabel = weekdayLabels[String(row['播出星期'] || '').trim()] || '';
     const timeValue = String(row['播出時間'] || '').trim();
     const episodeValue = String(anime['已播出集數'] || row['播出集數'] || '').trim();
-    const isNumericEpisode = /^\\d+(?:\\.\\d+)?$/.test(episodeValue);
+    const isNumericEpisode = /^\d+(?:\\.\d+)?$/.test(episodeValue);
     const todayInfo = getTaipeiDateInfo();
     const isToday = dayNumber === todayInfo.weekday;
     const targetTime = isToday ? getTaipeiScheduleTimestamp(timeValue) : 0;
     const countdownActive = Boolean(targetTime && isToday && isNumericEpisode);
     const episodeLabel = countdownActive
       ? '第' + (Number(episodeValue) + 1) + '集'
-      : (/^\\d+(?:\\.\\d+)?$/.test(episodeValue) ? '第' + episodeValue + '集' : episodeValue);
+      : (/^\d+(?:\\.\d+)?$/.test(episodeValue) ? '第' + episodeValue + '集' : episodeValue);
 
     const timeLine = document.createElement('div');
     timeLine.className = 'anime-meta-time';
