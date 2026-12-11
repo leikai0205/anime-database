@@ -140,11 +140,11 @@ main {max-width:1400px;margin:auto;padding:38px 5% 70px}
   box-shadow:0 8px 28px rgba(139,92,246,.2);
 }
 .anime-name {font-size:13px;font-weight:600;margin-top:10px;line-height:1.5}
-.anime-meta {font-size:11px;color:var(--muted);margin-top:auto;padding-top:6px;display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:5px;min-width:0}
+.anime-meta {font-size:11px;color:var(--muted);margin-top:auto;padding-top:6px;display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0}
 .anime-meta-time,.anime-meta-detail {display:inline-flex;align-items:center;width:max-content;max-width:100%;padding:5px 9px;border-radius:9px;font-size:11px;font-weight:700;line-height:1.4;white-space:nowrap}
 .anime-meta-time {background:#1d4ed8;border:1px solid #60a5fa;color:#fff}
 .anime-meta-detail {background:#9f1239;border:1px solid #fb7185;color:#fff1f2}
-.anime-meta-countdown {color:#fde68a;margin-right:5px;font-variant-numeric:tabular-nums}
+.anime-meta-countdown {color:#fde68a;font-variant-numeric:tabular-nums}
 
 footer {
   border-top:1px solid var(--line);
@@ -449,10 +449,11 @@ function updateWeeklyCountdowns() {
   document.querySelectorAll('[data-countdown-target]').forEach(node => {
     const remaining = Number(node.dataset.countdownTarget) - now;
     if (remaining <= 0) {
-      node.textContent = '';
-      node.hidden = true;
+      node.textContent = node.dataset.fallbackTime || '';
+      node.hidden = false;
+      node.classList.remove('anime-meta-countdown');
     } else {
-      node.textContent = '倒數 ' + formatCountdown(remaining);
+      node.textContent = formatCountdown(remaining);
       node.hidden = false;
     }
   });
@@ -514,43 +515,44 @@ function renderWeeklyDay(dayNumber) {
     const weekdayLabel = weekdayLabels[String(row['播出星期'] || '').trim()] || '';
     const timeValue = String(row['播出時間'] || '').trim();
     const episodeValue = String(anime['已播出集數'] || row['播出集數'] || '').trim();
-    const isNumericEpisode = /^\d+(?:\\.\d+)?$/.test(episodeValue);
+    const isNumericEpisode = /^\d+(?:\.\d+)?$/.test(episodeValue);
     const todayInfo = getTaipeiDateInfo();
     const isToday = dayNumber === todayInfo.weekday;
     const targetTime = isToday ? getTaipeiScheduleTimestamp(timeValue) : 0;
     const countdownActive = Boolean(targetTime && isToday && isNumericEpisode);
     const episodeLabel = countdownActive
       ? '第' + (Number(episodeValue) + 1) + '集'
-      : (/^\d+(?:\\.\d+)?$/.test(episodeValue) ? '第' + episodeValue + '集' : episodeValue);
+      : (/^\d+(?:\.\d+)?$/.test(episodeValue) ? '第' + episodeValue + '集' : episodeValue);
+    const isCrossSeason = String(row['跨季標記'] || '').trim() === '跨季';
 
     const timeLine = document.createElement('div');
     timeLine.className = 'anime-meta-time';
-    timeLine.textContent = [weekdayLabel, timeValue].filter(Boolean).join(' ') || '播出時間未定';
+    const weekday = document.createElement('span');
+    weekday.textContent = weekdayLabel;
+    timeLine.appendChild(weekday);
+
+    const timeDisplay = document.createElement('span');
+    if (countdownActive) {
+      timeDisplay.className = 'anime-meta-countdown';
+      timeDisplay.dataset.countdownTarget = String(targetTime);
+      timeDisplay.dataset.fallbackTime = timeValue;
+      timeDisplay.textContent = formatCountdown(targetTime - Date.now());
+    } else {
+      timeDisplay.textContent = timeValue || '時間未定';
+    }
+    timeLine.appendChild(timeDisplay);
+
+    if (isCrossSeason) {
+      const crossSeason = document.createElement('span');
+      crossSeason.textContent = '· 跨季';
+      timeLine.appendChild(crossSeason);
+    }
     meta.appendChild(timeLine);
 
-    const detailParts = [];
-    if (episodeLabel) detailParts.push(episodeLabel);
-    if (String(row['跨季標記'] || '').trim() === '跨季') detailParts.push('跨季');
-    if (detailParts.length || countdownActive) {
+    if (episodeLabel) {
       const detailLine = document.createElement('div');
       detailLine.className = 'anime-meta-detail';
-      if (countdownActive) {
-        const countdown = document.createElement('span');
-        countdown.className = 'anime-meta-countdown';
-        countdown.dataset.countdownTarget = String(targetTime);
-        countdown.textContent = '倒數 ' + formatCountdown(targetTime - Date.now());
-        detailLine.appendChild(countdown);
-        const episode = document.createElement('span');
-        episode.textContent = episodeLabel;
-        detailLine.appendChild(episode);
-        if (String(row['跨季標記'] || '').trim() === '跨季') {
-          const crossSeason = document.createElement('span');
-          crossSeason.textContent = ' · 跨季';
-          detailLine.appendChild(crossSeason);
-        }
-      } else {
-        detailLine.textContent = detailParts.join(' · ');
-      }
+      detailLine.textContent = episodeLabel;
       meta.appendChild(detailLine);
     }
 
