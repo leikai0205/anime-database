@@ -105,10 +105,12 @@ main {max-width:1400px;margin:auto;padding:38px 5% 70px}
 }
 .day strong {display:inline;font-size:11px;color:white;margin:0 0 0 3px}
 .day.active,.day:hover {
-  border-color:#9b8afb;
-  background:linear-gradient(145deg,#29264f,#17213b);
-  box-shadow:0 0 18px rgba(167,139,250,.12);
+  border-color:var(--theme-accent);
+  background:linear-gradient(145deg,rgba(var(--theme-accent-rgb),.24),rgba(var(--theme-accent-rgb),.09));
+  color:var(--theme-accent);
+  box-shadow:0 0 18px rgba(var(--theme-accent-rgb),.18);
 }
+.day.active strong,.day:hover strong {color:var(--theme-accent)}
 .empty {
   border:1px dashed rgba(142,160,255,.2);
   background:rgba(16,22,41,.55);
