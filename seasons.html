@@ -17,6 +17,8 @@
 .season-toolbar .section-title{font-size:16px;white-space:nowrap;margin:0}
 .season-toolbar label{white-space:nowrap}
 .season-grid{display:flex;align-items:center;gap:8px;flex:1;min-width:max-content}
+/* TV 動漫季度按鈕固定橫向單排，不因平板/窄視窗斷成兩排 */
+body:not(.home-page) .season-grid{display:flex;flex-direction:row;flex-wrap:nowrap;min-width:max-content}
 .season{border:1px solid var(--line,#303744);border-radius:10px;background:var(--panel,#171d27);color:inherit;padding:9px 12px;text-align:center;cursor:pointer;display:flex;flex-direction:row;align-items:center;gap:5px;white-space:nowrap;transition:.18s}
 .season:hover{border-color:var(--accent,#8b9cff);transform:translateY(-2px)}
 .season.active{border-color:var(--accent,#8b9cff);background:rgba(116,133,255,.13)}
