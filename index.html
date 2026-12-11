@@ -514,11 +514,14 @@ function renderWeeklyDay(dayNumber) {
     const weekdayLabel = weekdayLabels[String(row['播出星期'] || '').trim()] || '';
     const timeValue = String(row['播出時間'] || '').trim();
     const episodeValue = String(anime['已播出集數'] || row['播出集數'] || '').trim();
+    const totalEpisodes = Number(anime['總集數'] || 0);
     const isNumericEpisode = /^\d+(?:\.\d+)?$/.test(episodeValue);
+    const isCompleted = String(anime['播出狀態'] || '').trim() === '完播' ||
+      (isNumericEpisode && totalEpisodes > 0 && Number(episodeValue) >= totalEpisodes);
     const todayInfo = getTaipeiDateInfo();
     const isToday = dayNumber === todayInfo.weekday;
     const targetTime = isToday ? getTaipeiScheduleTimestamp(timeValue) : 0;
-    const countdownActive = Boolean(targetTime && isToday && isNumericEpisode);
+    const countdownActive = Boolean(targetTime && isToday && isNumericEpisode && !isCompleted);
     const episodeLabel = countdownActive
       ? '第' + (Number(episodeValue) + 1) + '集'
       : (/^\d+(?:\.\d+)?$/.test(episodeValue) ? '第' + episodeValue + '集' : episodeValue);
