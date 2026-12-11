@@ -144,6 +144,7 @@ main {max-width:1400px;margin:auto;padding:38px 5% 70px}
 .anime-meta-time,.anime-meta-detail {display:inline-flex;align-items:center;width:max-content;max-width:100%;padding:5px 9px;border-radius:9px;font-size:11px;font-weight:700;line-height:1.4;white-space:nowrap}
 .anime-meta-time {background:#1d4ed8;border:1px solid #60a5fa;color:#fff}
 .anime-meta-detail {background:#9f1239;border:1px solid #fb7185;color:#fff1f2}
+.anime-meta-countdown {color:#fde68a;margin-right:5px;font-variant-numeric:tabular-nums}
 
 footer {
   border-top:1px solid var(--line);
@@ -418,6 +419,45 @@ async function loadHomepageAnime() {
 let homepageWeeklyRows = [];
 const weekNames = { '星期一':1, '星期二':2, '星期三':3, '星期四':4, '星期五':5, '星期六':6, '星期日':0 };
 
+function getTaipeiDateInfo() {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Taipei',
+    year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short'
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+  const weekdays = { Sun:0, Mon:1, Tue:2, Wed:3, Thu:4, Fri:5, Sat:6 };
+  return { year:Number(values.year), month:Number(values.month), day:Number(values.day), weekday:weekdays[values.weekday] };
+}
+
+function getTaipeiScheduleTimestamp(timeValue) {
+  const match = String(timeValue || '').trim().match(/^(\\d{1,2}):(\\d{2})$/);
+  if (!match) return 0;
+  const hour = Number(match[1]), minute = Number(match[2]);
+  if (hour > 23 || minute > 59) return 0;
+  const today = getTaipeiDateInfo();
+  return Date.UTC(today.year, today.month - 1, today.day, hour - 8, minute, 0);
+}
+
+function formatCountdown(milliseconds) {
+  const total = Math.max(0, Math.floor(milliseconds / 1000));
+  return [Math.floor(total / 3600), Math.floor((total % 3600) / 60), total % 60]
+    .map(value => String(value).padStart(2, '0')).join(':');
+}
+
+function updateWeeklyCountdowns() {
+  const now = Date.now();
+  document.querySelectorAll('[data-countdown-target]').forEach(node => {
+    const remaining = Number(node.dataset.countdownTarget) - now;
+    if (remaining <= 0) {
+      node.textContent = '';
+      node.hidden = true;
+    } else {
+      node.textContent = '倒數 ' + formatCountdown(remaining);
+      node.hidden = false;
+    }
+  });
+}
+
 function renderWeeklyDay(dayNumber) {
   const content = document.getElementById('weeklyContent');
   const dayName = Object.keys(weekNames).find(name => weekNames[name] === dayNumber);
@@ -474,9 +514,15 @@ function renderWeeklyDay(dayNumber) {
     const weekdayLabel = weekdayLabels[String(row['播出星期'] || '').trim()] || '';
     const timeValue = String(row['播出時間'] || '').trim();
     const episodeValue = String(anime['已播出集數'] || row['播出集數'] || '').trim();
-    const episodeLabel = /^\d+(?:\.\d+)?$/.test(episodeValue)
-      ? '第' + episodeValue + '集'
-      : episodeValue;
+    const isNumericEpisode = /^\\d+(?:\\.\\d+)?$/.test(episodeValue);
+    const todayInfo = getTaipeiDateInfo();
+    const isToday = dayNumber === todayInfo.weekday;
+    const targetTime = isToday ? getTaipeiScheduleTimestamp(timeValue) : 0;
+    const countdownActive = Boolean(targetTime && isToday && isNumericEpisode);
+    const episodeLabel = countdownActive
+      ? '第' + (Number(episodeValue) + 1) + '集'
+      : (/^\\d+(?:\\.\\d+)?$/.test(episodeValue) ? '第' + episodeValue + '集' : episodeValue);
+
     const timeLine = document.createElement('div');
     timeLine.className = 'anime-meta-time';
     timeLine.textContent = [weekdayLabel, timeValue].filter(Boolean).join(' ') || '播出時間未定';
@@ -485,10 +531,26 @@ function renderWeeklyDay(dayNumber) {
     const detailParts = [];
     if (episodeLabel) detailParts.push(episodeLabel);
     if (String(row['跨季標記'] || '').trim() === '跨季') detailParts.push('跨季');
-    if (detailParts.length) {
+    if (detailParts.length || countdownActive) {
       const detailLine = document.createElement('div');
       detailLine.className = 'anime-meta-detail';
-      detailLine.textContent = detailParts.join(' · ');
+      if (countdownActive) {
+        const countdown = document.createElement('span');
+        countdown.className = 'anime-meta-countdown';
+        countdown.dataset.countdownTarget = String(targetTime);
+        countdown.textContent = '倒數 ' + formatCountdown(targetTime - Date.now());
+        detailLine.appendChild(countdown);
+        const episode = document.createElement('span');
+        episode.textContent = episodeLabel;
+        detailLine.appendChild(episode);
+        if (String(row['跨季標記'] || '').trim() === '跨季') {
+          const crossSeason = document.createElement('span');
+          crossSeason.textContent = ' · 跨季';
+          detailLine.appendChild(crossSeason);
+        }
+      } else {
+        detailLine.textContent = detailParts.join(' · ');
+      }
       meta.appendChild(detailLine);
     }
 
@@ -496,6 +558,7 @@ function renderWeeklyDay(dayNumber) {
     grid.appendChild(card);
   });
   content.appendChild(grid);
+  updateWeeklyCountdowns();
 }
 
 async function loadHomepageWeekly() {
@@ -554,6 +617,7 @@ document.getElementById('searchInput').addEventListener('keydown', event => {
 
 loadHomepageAnime();
 loadHomepageWeekly();
+setInterval(updateWeeklyCountdowns, 1000);
 </script>
 <script src="theme.js?v=20261205-2" defer></script>
 </body>
