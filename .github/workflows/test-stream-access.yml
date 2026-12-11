@@ -1,0 +1,21 @@
+name: Temporary stream access test
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/test-stream-access.yml"
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check HTTP response only
+        shell: bash
+        run: |
+          URL='https://svip.feifei-play.com/20261211/48681_058172f0/index.m3u8'
+          UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+          curl -sS -L --max-time 30 -A "$UA" -o /dev/null \
+            -w 'HTTP_STATUS=%{http_code}\nCONTENT_TYPE=%{content_type}\n' \
+            "$URL"
