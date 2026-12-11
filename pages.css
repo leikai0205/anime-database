@@ -35,24 +35,24 @@
   }
 }
 
-/* 首頁桌面視窗縮窄時，導覽列改成上下兩層；手機版維持原樣 */
+/* 所有分頁在桌面視窗縮窄時，導覽列統一改成上下兩層；手機版維持原樣 */
 @media (min-width:601px) and (max-width:1100px){
-  body.home-page header{
+  header{
     grid-template-columns:minmax(0,1fr) auto;
     grid-template-rows:auto auto;
     gap:10px 16px;
     padding:12px 5%;
   }
-  body.home-page header .logo{
+  header .logo{
     grid-column:1;
     grid-row:1;
   }
-  body.home-page header input.search{
+  header input.search{
     grid-column:2;
     grid-row:1;
     width:190px;
   }
-  body.home-page header nav{
+  header nav{
     grid-column:1/-1;
     grid-row:2;
     justify-self:center;
