@@ -7,6 +7,9 @@
 (()=>{try{const r=document.documentElement,mode=localStorage.getItem("animeArchiveColorMode")||"dark",themes={purple:["#a78bfa","167,139,250"],pink:["#ec75ad","236,117,173"],blue:["#55a8ed","85,168,237"],green:["#50c9a5","80,201,165"],red:["#e87583","232,117,131"],orange:["#e9a04b","233,160,75"],cyan:["#48c6d8","72,198,216"],white:["#d8deee","216,222,238"]},t=themes[localStorage.getItem("animeArchiveTheme")||"purple"]||themes.purple;r.dataset.mode=mode==="system"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):mode;r.dataset.modeChoice=mode;r.style.setProperty("--theme-accent",t[0]);r.style.setProperty("--theme-accent-rgb",t[1]);r.style.setProperty("--purple",t[0]);r.style.setProperty("--blue",t[0]);r.style.setProperty("--pink",t[0])}catch(e){}})();
 </script>
 <title>作品詳細頁｜ANIME ARCHIVE</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261211">
+<link rel="apple-touch-icon" href="favicon.svg?v=20261211">
+<link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -200,7 +203,17 @@ function updateEpisodeControls(){
   if(prev)prev.disabled=!getEpisodeSource(activeEpisode-1);
   if(next)next.disabled=!getEpisodeSource(activeEpisode+1);
   const pip=document.getElementById('episodePip');
-  if(pip)pip.disabled=!(document.pictureInPictureEnabled&&video.requestPictureInPicture||video.webkitSetPresentationMode);
+  const webkitPipSupported=typeof video.webkitSupportsPresentationMode==='function'&&video.webkitSupportsPresentationMode('picture-in-picture');
+  const standardPipSupported=!!(document.pictureInPictureEnabled&&typeof video.requestPictureInPicture==='function');
+  const pipSupported=webkitPipSupported||(!('webkitSupportsPresentationMode' in video)&&standardPipSupported);
+  if(pip){
+    pip.disabled=!pipSupported;
+    pip.title=pipSupported?'':'目前的瀏覽器／主畫面模式不支援子母畫面';
+  }
+  if(!pipSupported&&(navigator.standalone||matchMedia('(display-mode: standalone)').matches)){
+    const status=document.getElementById('episodePlayerStatus');
+    if(status)status.textContent='目前 iPhone 加入主畫面的獨立模式不支援網頁子母畫面。若要使用，請改從 Safari 開啟網站播放。';
+  }
 }
 function installEpisodeControls(){
   const video=document.getElementById('episodeVideo');
@@ -254,10 +267,20 @@ function installEpisodeControls(){
   byId('episodeVolume').addEventListener('input',event=>{video.volume=Number(event.target.value);video.muted=video.volume===0;});
   byId('episodeSpeed').addEventListener('change',event=>{video.playbackRate=Number(event.target.value);});
   byId('episodePip').addEventListener('click',async()=>{
+    const status=byId('episodePlayerStatus');
     try{
-      if(document.pictureInPictureEnabled&&video.requestPictureInPicture)await video.requestPictureInPicture();
-      else if(video.webkitSetPresentationMode)video.webkitSetPresentationMode('picture-in-picture');
-    }catch(error){byId('episodePlayerStatus').textContent='目前瀏覽器無法啟動子母畫面。';}
+      if(typeof video.webkitSupportsPresentationMode==='function'){
+        if(!video.webkitSupportsPresentationMode('picture-in-picture')){
+          status.textContent='目前的 iPhone 主畫面 App 模式不支援子母畫面，請改從 Safari 開啟網站播放。';
+          return;
+        }
+        video.webkitSetPresentationMode(video.webkitPresentationMode==='picture-in-picture'?'inline':'picture-in-picture');
+      }else if(document.pictureInPictureEnabled&&typeof video.requestPictureInPicture==='function'){
+        await video.requestPictureInPicture();
+      }else{
+        status.textContent='目前瀏覽器不支援子母畫面。';
+      }
+    }catch(error){status.textContent='目前瀏覽器無法啟動子母畫面。';}
   });
   byId('episodeFullscreen').addEventListener('click',async()=>{
     const target=byId('episodePlayer');
