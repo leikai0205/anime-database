@@ -1,0 +1,16 @@
+{
+  "name": "ANIME ARCHIVE｜動漫資料庫",
+  "short_name": "動漫資料庫",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#080b16",
+  "theme_color": "#17106b",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
