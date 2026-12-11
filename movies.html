@@ -7,6 +7,9 @@
 (()=>{try{const r=document.documentElement,mode=localStorage.getItem("animeArchiveColorMode")||"dark",themes={purple:["#a78bfa","167,139,250"],pink:["#ec75ad","236,117,173"],blue:["#55a8ed","85,168,237"],green:["#50c9a5","80,201,165"],red:["#e87583","232,117,131"],orange:["#e9a04b","233,160,75"],cyan:["#48c6d8","72,198,216"],white:["#d8deee","216,222,238"]},t=themes[localStorage.getItem("animeArchiveTheme")||"purple"]||themes.purple;r.dataset.mode=mode==="system"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):mode;r.dataset.modeChoice=mode;r.style.setProperty("--theme-accent",t[0]);r.style.setProperty("--theme-accent-rgb",t[1]);r.style.setProperty("--purple",t[0]);r.style.setProperty("--blue",t[0]);r.style.setProperty("--pink",t[0])}catch(e){}})();
 </script>
 <title>劇場版｜ANIME ARCHIVE</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261211">
+<link rel="apple-touch-icon" href="favicon.svg?v=20261211">
+<link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
