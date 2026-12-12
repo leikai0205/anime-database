@@ -169,6 +169,13 @@ let activeEpisode=0;
 const VIDEO_POSITION_KEY='animeArchiveVideoPositions';
 const EPISODE_SOURCES={};
 function getEpisodeSource(episode){return EPISODE_SOURCES[activeAnimeId]?.[episode]||'';}
+function getAdjacentEpisode(episode,direction){
+  const available=Object.keys(EPISODE_SOURCES[activeAnimeId]||{})
+    .map(Number)
+    .filter(value=>Number.isInteger(value)&&value>0&&(direction>0?value>episode:value<episode))
+    .sort((a,b)=>direction>0?a-b:b-a);
+  return available.length?available[0]:null;
+}
 function readVideoPositions(){try{const value=JSON.parse(localStorage.getItem(VIDEO_POSITION_KEY)||'{}');return value&&typeof value==='object'?value:{};}catch(error){return {};}}
 function saveVideoPosition(video){
   if(!activeAnimeId||!activeEpisode||!video||!Number.isFinite(video.currentTime)||video.currentTime<1)return;
@@ -200,8 +207,8 @@ function updateEpisodeControls(){
   if(play)play.textContent=video.paused?'▶':'Ⅱ';
   const prev=document.getElementById('episodePrev');
   const next=document.getElementById('episodeNext');
-  if(prev)prev.disabled=!getEpisodeSource(activeEpisode-1);
-  if(next)next.disabled=!getEpisodeSource(activeEpisode+1);
+  if(prev)prev.disabled=getAdjacentEpisode(activeEpisode,-1)===null;
+  if(next)next.disabled=getAdjacentEpisode(activeEpisode,1)===null;
   const pip=document.getElementById('episodePip');
   const webkitPipSupported=typeof video.webkitSupportsPresentationMode==='function'&&video.webkitSupportsPresentationMode('picture-in-picture');
   const standardPipSupported=!!(document.pictureInPictureEnabled&&typeof video.requestPictureInPicture==='function');
@@ -259,8 +266,8 @@ function installEpisodeControls(){
     prompt.hidden=true;
     video.play().catch(()=>{});
   });
-  byId('episodePrev').addEventListener('click',()=>{if(getEpisodeSource(activeEpisode-1))openEpisodePlayer(activeEpisode-1,true);});
-  byId('episodeNext').addEventListener('click',()=>{if(getEpisodeSource(activeEpisode+1))openEpisodePlayer(activeEpisode+1,true);});
+  byId('episodePrev').addEventListener('click',()=>{const episode=getAdjacentEpisode(activeEpisode,-1);if(episode!==null)openEpisodePlayer(episode,true);});
+  byId('episodeNext').addEventListener('click',()=>{const episode=getAdjacentEpisode(activeEpisode,1);if(episode!==null)openEpisodePlayer(episode,true);});
   byId('episodeBack').addEventListener('click',()=>{video.currentTime=Math.max(0,video.currentTime-10);});
   byId('episodeForward').addEventListener('click',()=>{const d=Number.isFinite(video.duration)?video.duration:Infinity;video.currentTime=Math.min(d,video.currentTime+10);});
   byId('episodeSeek').addEventListener('input',event=>{video.currentTime=Number(event.target.value)/10;});
@@ -395,12 +402,12 @@ function openEpisodePlayer(episode,autoPlay=true,askResume=false,requestMobileFu
     const finishedPositions=readVideoPositions();
     delete finishedPositions[finishedKey];
     localStorage.setItem(VIDEO_POSITION_KEY,JSON.stringify(finishedPositions));
-    const nextEpisode=activeEpisode+1;
-    if(getEpisodeSource(nextEpisode)){
-      status.textContent='第 '+activeEpisode+' 集播放完畢，正在接續播放第 '+nextEpisode+' 集…';
+    const nextEpisode=getAdjacentEpisode(activeEpisode,1);
+    if(nextEpisode!==null){
+      status.textContent='第 '+activeEpisode+' 集播放完畢，正在跳過未啟用片源並接續播放第 '+nextEpisode+' 集…';
       openEpisodePlayer(nextEpisode,true);
     }else{
-      status.textContent='第 '+activeEpisode+' 集播放完畢，目前沒有設定下一集的播放來源。';
+      status.textContent='第 '+activeEpisode+' 集播放完畢，後續沒有已啟用的播放來源。';
     }
   };
   const prepareResumePrompt=()=>{
