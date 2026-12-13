@@ -168,6 +168,7 @@ let activeAnimeId='';
 let activeEpisode=0,activeEpisodeCount=0;
 const VIDEO_POSITION_KEY='animeArchiveVideoPositions';
 const EPISODE_FILE_CHECKS=new Map();
+let revealEpisodeInRange=()=>{};
 function getEpisodeSource(episode){const id=String(activeAnimeId).replace(/^YA-/i,'');const digits=activeEpisodeCount>=1000?4:activeEpisodeCount>=100?3:2;return 'https://anime2026520.github.io/anime/'+id+'/'+id+'-'+String(episode).padStart(digits,'0')+'.m3u8';}
 async function episodeFileExists(episode){const url=getEpisodeSource(episode);if(EPISODE_FILE_CHECKS.has(url)){const v=EPISODE_FILE_CHECKS.get(url);return typeof v==='boolean'?v:await v;}const p=fetch(url,{method:'HEAD',mode:'cors',cache:'no-store'}).then(r=>r.ok).catch(()=>false);EPISODE_FILE_CHECKS.set(url,p);const ok=await p;EPISODE_FILE_CHECKS.set(url,ok);return ok;}
 async function getAdjacentEpisode(episode,direction){for(let n=episode+direction;n>=1&&n<=activeEpisodeCount;n+=direction)if(await episodeFileExists(n))return n;return null;}
@@ -371,6 +372,7 @@ function openEpisodePlayer(episode,autoPlay=true,askResume=false,requestMobileFu
   const savedPosition=Number(readVideoPositions()[activeAnimeId+'|'+episode])||0;
   const showResumePrompt=askResume&&savedPosition>0;
   activeEpisode=episode;
+  revealEpisodeInRange(episode);
   player.hidden=false;
   if(requestMobileFullscreen&&/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)){
     window.__episodeFullscreenScrollY=window.scrollY;
@@ -543,6 +545,7 @@ function renderDetail(anime, relations, allAnime){
       const buttons=Array.from({length:end-start+1},(_,i)=>{const ep=start+i,classes=['episode-button'];if(ep<=airedEpisodes)classes.push('is-aired');if(ep===current)classes.push('is-last-watched');if(ep===activeEpisode&&document.getElementById('episodePlayer')&&!document.getElementById('episodePlayer').hidden)classes.push('is-playing');return '<button type="button" class="'+classes.join(' ')+'" data-episode="'+ep+'" aria-label="記錄看到第'+ep+'集">第'+ep+'集</button>';}).join('');
       grid.innerHTML='<div class="episode-range-list">'+ranges+'</div><div class="episode-grid-items">'+buttons+'</div>';
     }
+    revealEpisodeInRange=episode=>{const range=Math.floor((episode-1)/100);if(range!==selectedEpisodeRange){selectedEpisodeRange=range;renderEpisodeButtons();}};
     renderEpisodeButtons();
     installEpisodeControls();
     grid.addEventListener('click',event=>{
