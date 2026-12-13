@@ -606,7 +606,8 @@ async function loadDetail(){
     // manifest 每次更新時會改變版本參數，確保取得最新資料並允許瀏覽器快取。
     const animeTask=Promise.all(years.map(async year=>{
       const response=await fetch(
-        'data/anime/'+encodeURIComponent(year)+'.json?v='+dataVersion
+        'data/anime/'+encodeURIComponent(year)+'.json?v='+dataVersion,
+        {cache:'no-store'}
       );
       if(!response.ok) throw new Error(year+' 年資料讀取失敗');
       const data=await response.json();
@@ -614,15 +615,17 @@ async function loadDetail(){
     }));
 
     const relationTask=Promise.all([
-      fetch('data/relations/all.json?v='+dataVersion).catch(()=>null),
-      fetch('data/relations/manual.json?v='+dataVersion).catch(()=>null)
+      fetch('data/relations/all.json?v='+dataVersion,{cache:'no-store'}).catch(()=>null),
+      fetch('data/relations/manual.json?v='+dataVersion,{cache:'no-store'}).catch(()=>null)
     ]);
 
     const videoTask=fetch(
-      'data/video-sources.json?v='+dataVersion
+      'data/video-sources.json?v='+dataVersion,
+      {cache:'no-store'}
     ).catch(()=>null);
     const movieTask=fetch(
-      'data/movies.json?v='+dataVersion
+      'data/movies.json?v='+dataVersion,
+      {cache:'no-store'}
     ).catch(()=>null);
 
     const [datasets,relationSources,videoResponse,movieResponse]=await Promise.all([
