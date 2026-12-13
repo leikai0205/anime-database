@@ -556,7 +556,7 @@ function renderDetail(anime, relations, allAnime){
       const episode=Number(button.dataset.episode);
       progress[anime.anime_id]=episode;
       saveEpisodeProgress(progress);
-      episodeFileExists(episode).then(ok=>{if(ok)openEpisodePlayer(episode,true,true,true);else{const status=document.getElementById('episodePlayerStatus');if(status)status.textContent='第 '+episode+' 集尚未找到影片檔案。';}});
+      episodeFileExists(episode).then(async ok=>{if(ok)openEpisodePlayer(episode,true,true,true);else{const status=document.getElementById('episodePlayerStatus');if(status)status.textContent='第 '+episode+' 集不存在，正在尋找下一集…';const next=await getAdjacentEpisode(episode,1);if(next!==null)openEpisodePlayer(next,true,false,true);else if(status)status.textContent='第 '+episode+' 集不存在，後續也沒有找到影片。';}});
       renderEpisodeButtons();
     });
   }
