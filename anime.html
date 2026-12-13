@@ -166,13 +166,15 @@ function saveEpisodeProgress(value){localStorage.setItem(PROGRESS_KEY,JSON.strin
 let episodeHlsInstance=null;
 let activeAnimeId='';
 let activeEpisode=0,activeEpisodeCount=0;
+let consecutiveEpisodeFailures=0;
+const MAX_CONSECUTIVE_EPISODE_FAILURES=10;
 const VIDEO_POSITION_KEY='animeArchiveVideoPositions';
 const EPISODE_FILE_CHECKS=new Map();
 let revealEpisodeInRange=()=>{};
 function getEpisodeSource(episode){const id=String(activeAnimeId).replace(/^YA-/i,'');const digits=activeEpisodeCount>=1000?4:activeEpisodeCount>=100?3:2;return 'https://anime2026520.github.io/anime/'+id+'/'+id+'-'+String(episode).padStart(digits,'0')+'.m3u8';}
 async function episodeFileExists(episode){return true;}
 async function getAdjacentEpisode(episode,direction){const next=episode+direction;return next>=1&&next<=activeEpisodeCount?next:null;}
-function skipFailedEpisode(episode){if(activeEpisode!==episode)return;const next=episode+1;if(next<=activeEpisodeCount){const status=document.getElementById('episodePlayerStatus');if(status)status.textContent='第 '+episode+' 集無法載入，正在嘗試第 '+next+' 集…';openEpisodePlayer(next,true);}else{const status=document.getElementById('episodePlayerStatus');if(status)status.textContent='後續沒有更多集數。';}}
+function skipFailedEpisode(episode){if(activeEpisode!==episode)return;consecutiveEpisodeFailures++;const status=document.getElementById('episodePlayerStatus');if(consecutiveEpisodeFailures>=MAX_CONSECUTIVE_EPISODE_FAILURES){if(status)status.textContent='已連續 '+MAX_CONSECUTIVE_EPISODE_FAILURES+' 集找不到影片，已停止自動尋找。你可以手動選擇其他集數重新播放。';return;}const next=episode+1;if(next<=activeEpisodeCount){if(status)status.textContent='第 '+episode+' 集無法載入（連續 '+consecutiveEpisodeFailures+'/'+MAX_CONSECUTIVE_EPISODE_FAILURES+' 集），正在嘗試第 '+next+' 集…';openEpisodePlayer(next,true);}else{if(status)status.textContent='後續沒有更多集數。';}}
 function readVideoPositions(){try{const value=JSON.parse(localStorage.getItem(VIDEO_POSITION_KEY)||'{}');return value&&typeof value==='object'?value:{};}catch(error){return {};}}
 function saveVideoPosition(video){
   if(!activeAnimeId||!activeEpisode||!video||!Number.isFinite(video.currentTime)||video.currentTime<1)return;
@@ -415,6 +417,7 @@ function openEpisodePlayer(episode,autoPlay=true,askResume=false,requestMobileFu
     episodeHlsInstance.loadSource(source);
     episodeHlsInstance.attachMedia(video);
     episodeHlsInstance.on(Hls.Events.MANIFEST_PARSED,()=>{
+      consecutiveEpisodeFailures=0;
       status.textContent='第 '+episode+' 集載入完成。';
       if(prepareResumePrompt())return;
       if(autoPlay)video.play().catch(()=>{status.textContent='已載入第 '+episode+' 集，請按播放鍵開始。';});
@@ -429,6 +432,7 @@ function openEpisodePlayer(episode,autoPlay=true,askResume=false,requestMobileFu
     video.src=source;
     if(requestMobileFullscreen&&/iPhone|iPad|iPod/i.test(navigator.userAgent)&&video.webkitEnterFullscreen&&!player.requestFullscreen){try{video.webkitEnterFullscreen();}catch(error){}}
     video.addEventListener('loadedmetadata',()=>{
+      consecutiveEpisodeFailures=0;
       status.textContent='第 '+episode+' 集載入完成。';
       if(prepareResumePrompt())return;
       if(autoPlay)video.play().catch(()=>{});
@@ -555,6 +559,7 @@ function renderDetail(anime, relations, allAnime){
       if(!button)return;
       const progress=readEpisodeProgress();
       const episode=Number(button.dataset.episode);
+      consecutiveEpisodeFailures=0;
       progress[anime.anime_id]=episode;
       saveEpisodeProgress(progress);
       episodeFileExists(episode).then(async ok=>{if(ok)openEpisodePlayer(episode,true,true,true);else{const status=document.getElementById('episodePlayerStatus');if(status)status.textContent='第 '+episode+' 集不存在，正在尋找下一集…';const next=await getAdjacentEpisode(episode,1);if(next!==null)openEpisodePlayer(next,true,false,true);else if(status)status.textContent='第 '+episode+' 集不存在，後續也沒有找到影片。';}});
