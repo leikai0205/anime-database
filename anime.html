@@ -70,7 +70,7 @@
 .series-meta{font-size:11px;color:var(--muted);margin-top:3px}
 .detail-loading{margin-top:25px}
 .episode-section{margin-top:20px}
-.episode-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:9px;margin-top:14px}
+.episode-grid{margin-top:14px}.episode-range-list{display:flex;flex-wrap:wrap;gap:7px}.episode-range-button{padding:8px 12px;border:1px solid rgba(148,163,184,.3);border-radius:8px;background:rgba(30,41,59,.7);color:#cbd5e1;font:inherit;font-size:12px;cursor:pointer}.episode-range-button.is-selected{background:rgba(99,102,241,.25);border-color:#818cf8;color:#e0e7ff}.episode-grid-items{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:9px;margin-top:12px}
 .episode-button{min-width:0;padding:11px 5px;border-radius:9px;border:1px solid rgba(148,163,184,.25);background:rgba(30,41,59,.65);color:#dbe4f5;font:inherit;font-size:13px;white-space:nowrap;cursor:pointer;transition:.16s}
 .episode-button:hover{transform:translateY(-2px);border-color:#a5b4fc}
 .episode-button.is-aired{background:rgba(59,130,246,.2);border-color:rgba(96,165,250,.65);color:#93c5fd}
@@ -78,8 +78,8 @@
 .episode-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:12px}
 .episode-legend span{display:flex;align-items:center;gap:6px}
 .episode-legend i{width:9px;height:9px;border-radius:3px;display:inline-block}
-@media(max-width:900px){.episode-grid{grid-template-columns:repeat(8,minmax(0,1fr))}}
-@media(max-width:700px){.episode-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.episode-button{padding:10px 3px;font-size:clamp(10px,3.2vw,13px)}}
+@media(max-width:900px){.episode-grid-items{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@media(max-width:700px){.episode-grid-items{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.episode-button{padding:10px 3px;font-size:clamp(10px,3.2vw,13px)}.episode-range-button{padding:7px 9px;font-size:11px}}
 @media(max-width:1100px){.detail-info{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:900px){.detail-layout{grid-template-columns:230px minmax(0,1fr);gap:22px}.detail-info{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.detail-layout{grid-template-columns:minmax(0,1fr)!important;gap:20px}.detail-poster{width:240px;max-width:100%;height:320px}.detail-info{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px 6px}.detail-description-panel{padding:18px}.detail-series{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -165,17 +165,12 @@ function saveEpisodeProgress(value){localStorage.setItem(PROGRESS_KEY,JSON.strin
 
 let episodeHlsInstance=null;
 let activeAnimeId='';
-let activeEpisode=0;
+let activeEpisode=0,activeEpisodeCount=0;
 const VIDEO_POSITION_KEY='animeArchiveVideoPositions';
-const EPISODE_SOURCES={};
-function getEpisodeSource(episode){return EPISODE_SOURCES[activeAnimeId]?.[episode]||'';}
-function getAdjacentEpisode(episode,direction){
-  const available=Object.keys(EPISODE_SOURCES[activeAnimeId]||{})
-    .map(Number)
-    .filter(value=>Number.isInteger(value)&&value>0&&(direction>0?value>episode:value<episode))
-    .sort((a,b)=>direction>0?a-b:b-a);
-  return available.length?available[0]:null;
-}
+const EPISODE_FILE_CHECKS=new Map();
+function getEpisodeSource(episode){const id=String(activeAnimeId).replace(/^YA-/i,'');const digits=activeEpisodeCount>=1000?4:activeEpisodeCount>=100?3:2;return 'https://anime2026520.github.io/anime/'+id+'/'+id+'-'+String(episode).padStart(digits,'0')+'.m3u8';}
+async function episodeFileExists(episode){const url=getEpisodeSource(episode);if(EPISODE_FILE_CHECKS.has(url)){const v=EPISODE_FILE_CHECKS.get(url);return typeof v==='boolean'?v:await v;}const p=fetch(url,{method:'HEAD',mode:'cors',cache:'no-store'}).then(r=>r.ok).catch(()=>false);EPISODE_FILE_CHECKS.set(url,p);const ok=await p;EPISODE_FILE_CHECKS.set(url,ok);return ok;}
+async function getAdjacentEpisode(episode,direction){for(let n=episode+direction;n>=1&&n<=activeEpisodeCount;n+=direction)if(await episodeFileExists(n))return n;return null;}
 function readVideoPositions(){try{const value=JSON.parse(localStorage.getItem(VIDEO_POSITION_KEY)||'{}');return value&&typeof value==='object'?value:{};}catch(error){return {};}}
 function saveVideoPosition(video){
   if(!activeAnimeId||!activeEpisode||!video||!Number.isFinite(video.currentTime)||video.currentTime<1)return;
@@ -207,8 +202,8 @@ function updateEpisodeControls(){
   if(play)play.textContent=video.paused?'▶':'Ⅱ';
   const prev=document.getElementById('episodePrev');
   const next=document.getElementById('episodeNext');
-  if(prev)prev.disabled=getAdjacentEpisode(activeEpisode,-1)===null;
-  if(next)next.disabled=getAdjacentEpisode(activeEpisode,1)===null;
+  if(prev)prev.disabled=activeEpisode<=1;
+  if(next)next.disabled=activeEpisode>=activeEpisodeCount;
   const pip=document.getElementById('episodePip');
   const webkitPipSupported=typeof video.webkitSupportsPresentationMode==='function'&&video.webkitSupportsPresentationMode('picture-in-picture');
   const standardPipSupported=!!(document.pictureInPictureEnabled&&typeof video.requestPictureInPicture==='function');
@@ -266,8 +261,8 @@ function installEpisodeControls(){
     prompt.hidden=true;
     video.play().catch(()=>{});
   });
-  byId('episodePrev').addEventListener('click',()=>{const episode=getAdjacentEpisode(activeEpisode,-1);if(episode!==null)openEpisodePlayer(episode,true);});
-  byId('episodeNext').addEventListener('click',()=>{const episode=getAdjacentEpisode(activeEpisode,1);if(episode!==null)openEpisodePlayer(episode,true);});
+  byId('episodePrev').addEventListener('click',async()=>{const episode=await getAdjacentEpisode(activeEpisode,-1);if(episode!==null)openEpisodePlayer(episode,true);});
+  byId('episodeNext').addEventListener('click',async()=>{const episode=await getAdjacentEpisode(activeEpisode,1);if(episode!==null)openEpisodePlayer(episode,true);});
   byId('episodeBack').addEventListener('click',()=>{video.currentTime=Math.max(0,video.currentTime-10);});
   byId('episodeForward').addEventListener('click',()=>{const d=Number.isFinite(video.duration)?video.duration:Infinity;video.currentTime=Math.min(d,video.currentTime+10);});
   byId('episodeSeek').addEventListener('input',event=>{video.currentTime=Number(event.target.value)/10;});
@@ -402,13 +397,7 @@ function openEpisodePlayer(episode,autoPlay=true,askResume=false,requestMobileFu
     const finishedPositions=readVideoPositions();
     delete finishedPositions[finishedKey];
     localStorage.setItem(VIDEO_POSITION_KEY,JSON.stringify(finishedPositions));
-    const nextEpisode=getAdjacentEpisode(activeEpisode,1);
-    if(nextEpisode!==null){
-      status.textContent='第 '+activeEpisode+' 集播放完畢，正在跳過未啟用片源並接續播放第 '+nextEpisode+' 集…';
-      openEpisodePlayer(nextEpisode,true);
-    }else{
-      status.textContent='第 '+activeEpisode+' 集播放完畢，後續沒有已啟用的播放來源。';
-    }
+    getAdjacentEpisode(activeEpisode,1).then(nextEpisode=>{if(nextEpisode!==null){status.textContent='正在跳過不存在的影片，接續播放第 '+nextEpisode+' 集…';openEpisodePlayer(nextEpisode,true);}else status.textContent='後續沒有找到影片。';});
   };
   const prepareResumePrompt=()=>{
     if(!showResumePrompt||!resumePrompt)return false;
@@ -541,37 +530,30 @@ function renderDetail(anime, relations, allAnime){
   const totalEpisodes=Math.max(0,Math.floor(Number(anime['總集數'])||0));
   const airedEpisodes=Math.max(0,Math.floor(Number(anime['已播出集數'])||0));
   const episodeCount=Math.max(totalEpisodes,airedEpisodes);
+  activeEpisodeCount=episodeCount;
   if(!isMovie&&episodeCount>0){
     const progress=readEpisodeProgress();
     const lastWatched=Math.max(0,Math.min(episodeCount,Number(progress[anime.anime_id])||0));
     const grid=document.getElementById('episodeGrid');
+    let selectedEpisodeRange=0;
     function renderEpisodeButtons(){
-      const current=Number(readEpisodeProgress()[anime.anime_id])||0;
-      grid.innerHTML=Array.from({length:episodeCount},(_,index)=>{
-        const episode=index+1;
-        const classes=['episode-button'];
-        if(episode<=airedEpisodes) classes.push('is-aired');
-        if(episode===current) classes.push('is-last-watched');
-        if(episode===activeEpisode && document.getElementById('episodePlayer') && !document.getElementById('episodePlayer').hidden) classes.push('is-playing');
-        return '<button type="button" class="'+classes.join(' ')+'" data-episode="'+episode+'" aria-label="記錄看到第'+episode+'集">第'+episode+'集</button>';
-      }).join('');
+      const current=Number(readEpisodeProgress()[anime.anime_id])||0,rangeSize=100,rangeCount=Math.ceil(episodeCount/rangeSize);
+      const ranges=Array.from({length:rangeCount},(_,i)=>{const s=i*rangeSize+1,e=Math.min(episodeCount,(i+1)*rangeSize);return '<button type="button" class="episode-range-button'+(i===selectedEpisodeRange?' is-selected':'')+'" data-episode-range="'+i+'">'+s+'～'+e+'集</button>';}).join('');
+      const start=selectedEpisodeRange*rangeSize+1,end=Math.min(episodeCount,start+rangeSize-1);
+      const buttons=Array.from({length:end-start+1},(_,i)=>{const ep=start+i,classes=['episode-button'];if(ep<=airedEpisodes)classes.push('is-aired');if(ep===current)classes.push('is-last-watched');if(ep===activeEpisode&&document.getElementById('episodePlayer')&&!document.getElementById('episodePlayer').hidden)classes.push('is-playing');return '<button type="button" class="'+classes.join(' ')+'" data-episode="'+ep+'" aria-label="記錄看到第'+ep+'集">第'+ep+'集</button>';}).join('');
+      grid.innerHTML='<div class="episode-range-list">'+ranges+'</div><div class="episode-grid-items">'+buttons+'</div>';
     }
     renderEpisodeButtons();
     installEpisodeControls();
     grid.addEventListener('click',event=>{
+      const range=event.target.closest('[data-episode-range]');if(range){selectedEpisodeRange=Number(range.dataset.episodeRange)||0;renderEpisodeButtons();return;}
       const button=event.target.closest('[data-episode]');
       if(!button)return;
       const progress=readEpisodeProgress();
       const episode=Number(button.dataset.episode);
       progress[anime.anime_id]=episode;
       saveEpisodeProgress(progress);
-      if(getEpisodeSource(episode)){
-        openEpisodePlayer(episode,true,true,true);
-      }else{
-        const player=document.getElementById('episodePlayer');
-        if(player){player.hidden=true;const video=document.getElementById('episodeVideo');if(video){video.pause();video.removeAttribute('src');video.load();}}
-        destroyEpisodeHls();
-      }
+      episodeFileExists(episode).then(ok=>{if(ok)openEpisodePlayer(episode,true,true,true);else{const status=document.getElementById('episodePlayerStatus');if(status)status.textContent='第 '+episode+' 集尚未找到影片檔案。';}});
       renderEpisodeButtons();
     });
   }
@@ -619,18 +601,12 @@ async function loadDetail(){
       fetch('data/relations/manual.json?v='+dataVersion,{cache:'no-store'}).catch(()=>null)
     ]);
 
-    const videoTask=fetch(
-      'data/video-sources.json?v='+dataVersion,
-      {cache:'no-store'}
-    ).catch(()=>null);
     const movieTask=fetch(
       'data/movies.json?v='+dataVersion,
       {cache:'no-store'}
     ).catch(()=>null);
 
-    const [datasets,relationSources,videoResponse,movieResponse]=await Promise.all([
-      animeTask,relationTask,videoTask,movieTask
-    ]);
+    const [datasets,relationSources,movieResponse]=await Promise.all([animeTask,relationTask,movieTask]);
 
     let movieData=[];
     if(movieResponse&&movieResponse.ok){
@@ -655,23 +631,6 @@ async function loadDetail(){
         const data=await response.json();
         if(Array.isArray(data)) relations.push(...data);
       }catch(error){console.warn('部分系列關聯資料無法讀取',error);}
-    }
-
-    if(videoResponse&&videoResponse.ok){
-      try{
-        const videoData=await videoResponse.json();
-        if(videoData&&typeof videoData==='object'&&!Array.isArray(videoData)){
-          Object.keys(videoData).forEach(animeId=>{
-            const episodes=videoData[animeId];
-            if(!episodes||typeof episodes!=='object'||Array.isArray(episodes))return;
-            EPISODE_SOURCES[animeId]={};
-            Object.keys(episodes).forEach(episode=>{
-              const url=textValue(episodes[episode]);
-              if(url)EPISODE_SOURCES[animeId][episode]=url;
-            });
-          });
-        }
-      }catch(error){console.warn('播放來源資料讀取失敗',error);}
     }
 
     document.title=(textValue(anime['中文名稱'])||textValue(anime['日文名稱'])||'作品詳細頁')+'｜ANIME ARCHIVE';
