@@ -545,10 +545,10 @@ function renderDetail(anime, relations, allAnime){
     let selectedEpisodeRange=0;
     function renderEpisodeButtons(){
       const current=Number(readEpisodeProgress()[anime.anime_id])||0,rangeSize=100,rangeCount=Math.ceil(episodeCount/rangeSize);
-      const ranges=Array.from({length:rangeCount},(_,i)=>{const s=i*rangeSize+1,e=Math.min(episodeCount,(i+1)*rangeSize);return '<button type="button" class="episode-range-button'+(i===selectedEpisodeRange?' is-selected':'')+'" data-episode-range="'+i+'">'+s+'～'+e+'集</button>';}).join('');
+      const ranges=episodeCount>100?Array.from({length:rangeCount},(_,i)=>{const s=i*rangeSize+1,e=Math.min(episodeCount,(i+1)*rangeSize);return '<button type="button" class="episode-range-button'+(i===selectedEpisodeRange?' is-selected':'')+'" data-episode-range="'+i+'">'+s+'～'+e+'集</button>';}).join(''):'';
       const start=selectedEpisodeRange*rangeSize+1,end=Math.min(episodeCount,start+rangeSize-1);
       const buttons=Array.from({length:end-start+1},(_,i)=>{const ep=start+i,classes=['episode-button'];if(ep<=airedEpisodes)classes.push('is-aired');if(ep===current)classes.push('is-last-watched');if(ep===activeEpisode&&document.getElementById('episodePlayer')&&!document.getElementById('episodePlayer').hidden)classes.push('is-playing');return '<button type="button" class="'+classes.join(' ')+'" data-episode="'+ep+'" aria-label="記錄看到第'+ep+'集">第'+ep+'集</button>';}).join('');
-      grid.innerHTML='<div class="episode-range-list">'+ranges+'</div><div class="episode-grid-items">'+buttons+'</div>';
+      grid.innerHTML=(ranges?'<div class="episode-range-list">'+ranges+'</div>':'')+'<div class="episode-grid-items">'+buttons+'</div>';
     }
     revealEpisodeInRange=episode=>{const range=Math.floor((episode-1)/100);if(range!==selectedEpisodeRange){selectedEpisodeRange=range;renderEpisodeButtons();}};
     renderEpisodeButtons();
