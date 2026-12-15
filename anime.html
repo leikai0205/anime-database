@@ -476,7 +476,27 @@ document.addEventListener('keydown',event=>{
   const video=document.getElementById('episodeVideo');
   if(!player||!video||player.hidden||!episodeKeyboardFocus)return;
   if(event.target.closest('input,textarea,select,[contenteditable="true"]'))return;
-  if((event.key==='ArrowUp'||event.key==='ArrowDown')){
+  if(event.ctrlKey||event.altKey||event.metaKey)return;
+  if(event.key.toLowerCase()==='f'&&!event.repeat){
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const fullscreenButton=document.getElementById('episodeFullscreen');
+    if(fullscreenButton)fullscreenButton.click();
+  }else if(event.key.toLowerCase()==='m'&&!event.repeat){
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if(video.muted){
+      if(video.volume===0)video.volume=0.5;
+      video.muted=false;
+      const status=document.getElementById('episodePlayerStatus');
+      if(status)status.textContent='已取消靜音。';
+    }else{
+      video.muted=true;
+      const status=document.getElementById('episodePlayerStatus');
+      if(status)status.textContent='已靜音。';
+    }
+    updateEpisodeControls();
+  }else if((event.key==='ArrowUp'||event.key==='ArrowDown')){
     event.preventDefault();
     event.stopImmediatePropagation();
     video.volume=Math.max(0,Math.min(1,video.volume+(event.key==='ArrowUp'?0.05:-0.05)));
