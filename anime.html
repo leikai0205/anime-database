@@ -105,6 +105,11 @@
 .episode-control-nowplaying-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#cbd5e1;font-weight:600}
 .episode-control-nowplaying-episode{margin-top:2px;color:#c4b5fd;font-weight:700;white-space:nowrap}
 @media(max-width:700px){.episode-control-nowplaying{grid-column:1/-1;grid-row:2;max-width:100%;font-size:11px}.episode-control-row{display:grid;grid-template-columns:1fr 1fr;justify-items:center}.episode-control-row>.episode-control-group{grid-row:1}.episode-control-row>.episode-control-group:first-child{grid-column:1}.episode-control-row>.episode-control-group:nth-child(2){grid-column:2}}
+.episode-volume-control{display:flex;align-items:center;gap:6px;color:#cbd5e1}
+.episode-volume-icon{min-width:30px;padding:4px 5px;font-size:16px;line-height:1}
+.episode-volume{width:76px;accent-color:#a5b4fc;cursor:pointer}
+.episode-volume-label{min-width:34px;color:#cbd5e1;font-size:11px;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.episode-volume{width:64px}}
 .episode-control-progress{display:flex;align-items:center;gap:10px;color:#cbd5e1;font-size:11px;font-variant-numeric:tabular-nums}
 .episode-seek-wrap{position:relative;display:flex;align-items:center;flex:1;min-width:0}
 .episode-control-progress input{width:100%;min-width:0;accent-color:#a5b4fc;cursor:pointer}
@@ -215,11 +220,19 @@ function updateEpisodeControls(){
   const duration=Number.isFinite(video.duration)?video.duration:0;
   const seek=document.getElementById('episodeSeek');
   const volume=document.getElementById('episodeVolume');
+  const volumeIcon=document.getElementById('episodeVolumeIcon');
+  const volumeLabel=document.getElementById('episodeVolumeLabel');
   const current=document.getElementById('episodeCurrentTime');
   const total=document.getElementById('episodeDuration');
   const play=document.getElementById('episodePlayPause');
   if(seek){seek.max=duration>0?Math.floor(duration*10):1000;seek.value=duration>0?Math.floor(video.currentTime*10):0;}
-  if(volume)volume.value=String(video.volume);
+  if(volume)volume.value=String(video.muted?0:video.volume);
+  if(volumeIcon){
+    volumeIcon.textContent=video.muted||video.volume===0?'🔇':video.volume<=0.33?'🔈':video.volume<=0.66?'🔉':'🔊';
+    volumeIcon.setAttribute('aria-label',video.muted?'取消靜音':'靜音');
+    volumeIcon.title=video.muted?'取消靜音':'靜音';
+  }
+  if(volumeLabel)volumeLabel.textContent=video.muted||video.volume===0?'靜音':Math.round(video.volume*100)+'%';
   if(current)current.textContent=formatVideoTime(video.currentTime||0);
   if(total)total.textContent=duration?formatVideoTime(duration):'0:00';
   if(play)play.textContent=video.paused?'▶':'Ⅱ';
@@ -260,7 +273,7 @@ function installEpisodeControls(){
         </div>
         <div class="episode-control-nowplaying"><div id="episodeNowPlayingTitle" class="episode-control-nowplaying-title"></div><div id="episodeNowPlayingEpisode" class="episode-control-nowplaying-episode"></div></div>
         <div class="episode-control-group">
-          <label style="display:flex;align-items:center;gap:5px;color:#cbd5e1;font-size:11px">音量 <input id="episodeVolume" class="episode-volume" type="range" min="0" max="1" step="0.05" value="1" aria-label="音量"></label>
+          <div class="episode-volume-control"><button class="episode-control-btn episode-volume-icon" id="episodeVolumeIcon" type="button" aria-label="靜音" title="靜音">🔊</button><input id="episodeVolume" class="episode-volume" type="range" min="0" max="1" step="0.05" value="1" aria-label="音量"><span id="episodeVolumeLabel" class="episode-volume-label">100%</span></div>
           <select id="episodeSpeed" class="episode-control-select" aria-label="播放速度"><option value="0.75">0.75x</option><option value="1" selected>1.0x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="1.75">1.75x</option><option value="2">2.0x</option></select>
           <button class="episode-control-btn" id="episodePip" type="button">子母畫面</button>
           <button class="episode-control-btn" id="episodeFullscreen" type="button">全螢幕</button><button class="episode-control-btn" id="episodeReset" type="button">重設進度</button>
@@ -306,7 +319,20 @@ function installEpisodeControls(){
   seek.addEventListener('focus',()=>{if(seekTooltip)seekTooltip.classList.add('is-visible');});
   seek.addEventListener('blur',()=>seekTooltip&&seekTooltip.classList.remove('is-visible'));
   seek.addEventListener('input',event=>{video.currentTime=Number(event.target.value)/10;});
-  byId('episodeVolume').addEventListener('input',event=>{video.volume=Number(event.target.value);video.muted=video.volume===0;});
+  byId('episodeVolumeIcon').addEventListener('click',()=>{
+    if(video.muted||video.volume===0){
+      if(video.volume===0)video.volume=0.5;
+      video.muted=false;
+    }else{
+      video.muted=true;
+    }
+    updateEpisodeControls();
+  });
+  byId('episodeVolume').addEventListener('input',event=>{
+    video.volume=Number(event.target.value);
+    video.muted=video.volume===0;
+    updateEpisodeControls();
+  });
   byId('episodeSpeed').addEventListener('change',event=>{video.playbackRate=Number(event.target.value);});
   byId('episodePip').addEventListener('click',async()=>{
     const status=byId('episodePlayerStatus');
