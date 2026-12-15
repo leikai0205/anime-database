@@ -211,10 +211,12 @@ function updateEpisodeControls(){
   if(!video||!controls)return;
   const duration=Number.isFinite(video.duration)?video.duration:0;
   const seek=document.getElementById('episodeSeek');
+  const volume=document.getElementById('episodeVolume');
   const current=document.getElementById('episodeCurrentTime');
   const total=document.getElementById('episodeDuration');
   const play=document.getElementById('episodePlayPause');
   if(seek){seek.max=duration>0?Math.floor(duration*10):1000;seek.value=duration>0?Math.floor(video.currentTime*10):0;}
+  if(volume)volume.value=String(video.volume);
   if(current)current.textContent=formatVideoTime(video.currentTime||0);
   if(total)total.textContent=duration?formatVideoTime(duration):'0:00';
   if(play)play.textContent=video.paused?'▶':'Ⅱ';
