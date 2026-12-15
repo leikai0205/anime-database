@@ -470,12 +470,12 @@ document.addEventListener('keydown',event=>{
   const video=document.getElementById('episodeVideo');
   if(!player||!video||player.hidden)return;
   if(event.target.closest('input,textarea,select,button,a,[contenteditable="true"]'))return;
-  const isFullscreen=document.fullscreenElement===player;
-  if(isFullscreen&&(event.key==='ArrowUp'||event.key==='ArrowDown')){
+  if((event.key==='ArrowUp'||event.key==='ArrowDown')&&!video.paused){
     event.preventDefault();
     event.stopImmediatePropagation();
     video.volume=Math.max(0,Math.min(1,video.volume+(event.key==='ArrowUp'?0.05:-0.05)));
     video.muted=video.volume===0;
+    updateEpisodeControls();
     const status=document.getElementById('episodePlayerStatus');
     if(status)status.textContent='音量：'+Math.round(video.volume*100)+'%';
   }else if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
