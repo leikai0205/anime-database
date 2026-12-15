@@ -101,6 +101,10 @@
 .episode-player-status{max-width:960px;margin:10px auto 0;color:#9caac6;font-size:12px;line-height:1.7}
 .episode-button.is-playing{background:linear-gradient(135deg,rgba(129,140,248,.3),rgba(99,102,241,.22));border:1px solid #a5b4fc;color:#e0e7ff;box-shadow:0 0 14px rgba(129,140,248,.2)}
 .episode-custom-controls{max-width:960px;margin:10px auto 0;padding:11px 12px;background:rgba(7,12,25,.82);border:1px solid rgba(148,163,184,.18);border-radius:10px}
+.episode-control-nowplaying{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;margin:0 2px 9px;color:#e2e8f0;font-size:12px;line-height:1.45}
+.episode-control-nowplaying-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#cbd5e1;font-weight:600}
+.episode-control-nowplaying-episode{flex:none;color:#c4b5fd;font-weight:700;white-space:nowrap}
+@media(max-width:700px){.episode-control-nowplaying{font-size:11px;gap:8px;margin-bottom:7px}.episode-control-nowplaying-title{max-width:calc(100% - 58px)}}
 .episode-control-progress{display:flex;align-items:center;gap:10px;color:#cbd5e1;font-size:11px;font-variant-numeric:tabular-nums}
 .episode-control-progress input{flex:1;min-width:0;accent-color:#a5b4fc;cursor:pointer}
 .episode-control-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
@@ -165,6 +169,7 @@ function saveEpisodeProgress(value){localStorage.setItem(PROGRESS_KEY,JSON.strin
 
 let episodeHlsInstance=null;
 let activeAnimeId='';
+let activeAnimeTitle='';
 let activeEpisode=0,activeEpisodeCount=0;
 let consecutiveEpisodeFailures=0;
 const MAX_CONSECUTIVE_EPISODE_FAILURES=10;
@@ -191,6 +196,15 @@ function restoreVideoPosition(video,status,episode,shouldResume){
   }
 }
 function formatVideoTime(seconds){const s=Math.max(0,Math.floor(seconds));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+function updateEpisodeNowPlaying(){
+  const name=document.getElementById('episodeNowPlayingTitle');
+  const number=document.getElementById('episodeNowPlayingEpisode');
+  if(!name||!number)return;
+  const chars=Array.from(activeAnimeTitle||'未命名作品');
+  name.textContent=chars.length>10?chars.slice(0,10).join('')+'…':chars.join('');
+  name.title=activeAnimeTitle||'未命名作品';
+  number.textContent=activeEpisode?'第'+activeEpisode+'集':'';
+}
 function updateEpisodeControls(){
   const video=document.getElementById('episodeVideo');
   const controls=document.getElementById('episodeCustomControls');
@@ -230,6 +244,7 @@ function installEpisodeControls(){
   video.removeAttribute('controls');
   wrap.insertAdjacentHTML('afterend',`
     <div class="episode-custom-controls" id="episodeCustomControls">
+      <div class="episode-control-nowplaying"><div id="episodeNowPlayingTitle" class="episode-control-nowplaying-title"></div><div id="episodeNowPlayingEpisode" class="episode-control-nowplaying-episode"></div></div>
       <div class="episode-control-progress"><span id="episodeCurrentTime">0:00</span><input id="episodeSeek" type="range" min="0" max="1000" value="0" step="1" aria-label="播放進度"><span id="episodeDuration">0:00</span></div>
       <div class="episode-control-row">
         <div class="episode-control-group">
@@ -384,6 +399,7 @@ function openEpisodePlayer(episode,autoPlay=true,askResume=false,requestMobileFu
       catch(error){status.textContent='瀏覽器未允許自動全螢幕，影片仍會正常播放。';}
     }
   }
+  updateEpisodeNowPlaying();
   updateEpisodeControls();
   title.textContent='正在播放：第 '+episode+' 集';
   status.textContent='正在載入第 '+episode+' 集播放清單…';
@@ -476,6 +492,7 @@ document.addEventListener('keydown',event=>{
 function renderDetail(anime, relations, allAnime){
   activeAnimeId=textValue(anime.anime_id);
   const title=textValue(anime['中文名稱'])||textValue(anime['日文名稱'])||'未命名作品';
+  activeAnimeTitle=title;
   const japanese=textValue(anime['日文名稱']);
   const image=textValue(anime['圖片網址']);
   const tags=textValue(anime['題材標籤']).split(/[、,，]/).map(v=>v.trim()).filter(Boolean);
