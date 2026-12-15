@@ -677,7 +677,8 @@ async function loadDetail(){
   const id=new URLSearchParams(location.search).get('id');
   if(!id){detailRoot.textContent='網址中沒有作品 ID，請從動漫資料庫選擇一部作品。';return;}
   try{
-    const manifestResponse=await fetch('data/manifest.json',{cache:'no-store'});
+    // manifest 使用條件式重新驗證；年度資料以 updatedAt 版本化並交給瀏覽器快取。
+    const manifestResponse=await fetch('data/manifest.json',{cache:'no-cache'});
     if(!manifestResponse.ok) throw new Error('年度索引讀取失敗');
     const manifest=await manifestResponse.json();
     const years=Array.isArray(manifest.animeYears)?manifest.animeYears:[];
@@ -688,7 +689,7 @@ async function loadDetail(){
     const animeTask=Promise.all(years.map(async year=>{
       const response=await fetch(
         'data/anime/'+encodeURIComponent(year)+'.json?v='+dataVersion,
-        {cache:'no-store'}
+        {cache:'force-cache'}
       );
       if(!response.ok) throw new Error(year+' 年資料讀取失敗');
       const data=await response.json();
@@ -696,13 +697,13 @@ async function loadDetail(){
     }));
 
     const relationTask=Promise.all([
-      fetch('data/relations/all.json?v='+dataVersion,{cache:'no-store'}).catch(()=>null),
-      fetch('data/relations/manual.json?v='+dataVersion,{cache:'no-store'}).catch(()=>null)
+      fetch('data/relations/all.json?v='+dataVersion,{cache:'force-cache'}).catch(()=>null),
+      fetch('data/relations/manual.json?v='+dataVersion,{cache:'force-cache'}).catch(()=>null)
     ]);
 
     const movieTask=fetch(
       'data/movies.json?v='+dataVersion,
-      {cache:'no-store'}
+      {cache:'force-cache'}
     ).catch(()=>null);
 
     const [datasets,relationSources,movieResponse]=await Promise.all([animeTask,relationTask,movieTask]);
