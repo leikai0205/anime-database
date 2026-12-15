@@ -106,7 +106,10 @@
 .episode-control-nowplaying-episode{margin-top:2px;color:#c4b5fd;font-weight:700;white-space:nowrap}
 @media(max-width:700px){.episode-control-nowplaying{grid-column:1/-1;grid-row:2;max-width:100%;font-size:11px}.episode-control-row{display:grid;grid-template-columns:1fr 1fr;justify-items:center}.episode-control-row>.episode-control-group{grid-row:1}.episode-control-row>.episode-control-group:first-child{grid-column:1}.episode-control-row>.episode-control-group:nth-child(2){grid-column:2}}
 .episode-control-progress{display:flex;align-items:center;gap:10px;color:#cbd5e1;font-size:11px;font-variant-numeric:tabular-nums}
-.episode-control-progress input{flex:1;min-width:0;accent-color:#a5b4fc;cursor:pointer}
+.episode-seek-wrap{position:relative;display:flex;align-items:center;flex:1;min-width:0}
+.episode-control-progress input{width:100%;min-width:0;accent-color:#a5b4fc;cursor:pointer}
+.episode-seek-tooltip{position:absolute;left:0;bottom:calc(100% + 9px);transform:translateX(-50%);padding:4px 7px;border:1px solid rgba(165,180,252,.4);border-radius:6px;background:rgba(9,14,29,.96);color:#fff;font-size:11px;line-height:1.2;white-space:nowrap;pointer-events:none;opacity:0;visibility:hidden;z-index:8;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.episode-seek-tooltip.is-visible{opacity:1;visibility:visible}
 .episode-control-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
 .episode-control-group{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap}
 .episode-control-btn{min-width:36px;height:34px;padding:0 9px;border:1px solid rgba(148,163,184,.22);border-radius:8px;background:rgba(30,41,59,.72);color:#e2e8f0;font:inherit;font-size:12px;cursor:pointer}
@@ -246,7 +249,7 @@ function installEpisodeControls(){
   video.removeAttribute('controls');
   wrap.insertAdjacentHTML('afterend',`
     <div class="episode-custom-controls" id="episodeCustomControls">
-      <div class="episode-control-progress"><span id="episodeCurrentTime">0:00</span><input id="episodeSeek" type="range" min="0" max="1000" value="0" step="1" aria-label="播放進度"><span id="episodeDuration">0:00</span></div>
+      <div class="episode-control-progress"><span id="episodeCurrentTime">0:00</span><div class="episode-seek-wrap" id="episodeSeekWrap"><input id="episodeSeek" type="range" min="0" max="1000" value="0" step="1" aria-label="播放進度"><span class="episode-seek-tooltip" id="episodeSeekTooltip">0:00</span></div><span id="episodeDuration">0:00</span></div>
       <div class="episode-control-row">
         <div class="episode-control-group">
           <button class="episode-control-btn" id="episodePrev" type="button">上一集</button>
@@ -286,7 +289,23 @@ function installEpisodeControls(){
   byId('episodeNext').addEventListener('click',async()=>{const episode=await getAdjacentEpisode(activeEpisode,1);if(episode!==null)openEpisodePlayer(episode,true);});
   byId('episodeBack').addEventListener('click',()=>{video.currentTime=Math.max(0,video.currentTime-10);});
   byId('episodeForward').addEventListener('click',()=>{const d=Number.isFinite(video.duration)?video.duration:Infinity;video.currentTime=Math.min(d,video.currentTime+10);});
-  byId('episodeSeek').addEventListener('input',event=>{video.currentTime=Number(event.target.value)/10;});
+  const seek=byId('episodeSeek');
+  const seekTooltip=byId('episodeSeekTooltip');
+  const updateSeekTooltip=event=>{
+    const duration=Number.isFinite(video.duration)?video.duration:0;
+    if(!duration||!seekTooltip)return;
+    const rect=seek.getBoundingClientRect();
+    const ratio=Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width));
+    const previewTime=ratio*duration;
+    seekTooltip.textContent=formatVideoTime(previewTime);
+    seekTooltip.style.left=(ratio*100)+'%';
+    seekTooltip.classList.add('is-visible');
+  };
+  seek.addEventListener('pointermove',updateSeekTooltip);
+  seek.addEventListener('pointerleave',()=>seekTooltip&&seekTooltip.classList.remove('is-visible'));
+  seek.addEventListener('focus',()=>{if(seekTooltip)seekTooltip.classList.add('is-visible');});
+  seek.addEventListener('blur',()=>seekTooltip&&seekTooltip.classList.remove('is-visible'));
+  seek.addEventListener('input',event=>{video.currentTime=Number(event.target.value)/10;});
   byId('episodeVolume').addEventListener('input',event=>{video.volume=Number(event.target.value);video.muted=video.volume===0;});
   byId('episodeSpeed').addEventListener('change',event=>{video.playbackRate=Number(event.target.value);});
   byId('episodePip').addEventListener('click',async()=>{
