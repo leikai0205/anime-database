@@ -101,10 +101,10 @@
 .episode-player-status{max-width:960px;margin:10px auto 0;color:#9caac6;font-size:12px;line-height:1.7}
 .episode-button.is-playing{background:linear-gradient(135deg,rgba(129,140,248,.3),rgba(99,102,241,.22));border:1px solid #a5b4fc;color:#e0e7ff;box-shadow:0 0 14px rgba(129,140,248,.2)}
 .episode-custom-controls{max-width:960px;margin:10px auto 0;padding:11px 12px;background:rgba(7,12,25,.82);border:1px solid rgba(148,163,184,.18);border-radius:10px}
-.episode-control-nowplaying{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;margin:0 2px 9px;color:#e2e8f0;font-size:12px;line-height:1.45}
-.episode-control-nowplaying-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#cbd5e1;font-weight:600}
-.episode-control-nowplaying-episode{flex:none;color:#c4b5fd;font-weight:700;white-space:nowrap}
-@media(max-width:700px){.episode-control-nowplaying{font-size:11px;gap:8px;margin-bottom:7px}.episode-control-nowplaying-title{max-width:calc(100% - 58px)}}
+.episode-control-nowplaying{min-width:0;max-width:230px;justify-self:center;align-self:center;text-align:center;color:#e2e8f0;font-size:12px;line-height:1.35;pointer-events:none}
+.episode-control-nowplaying-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#cbd5e1;font-weight:600}
+.episode-control-nowplaying-episode{margin-top:2px;color:#c4b5fd;font-weight:700;white-space:nowrap}
+@media(max-width:700px){.episode-control-nowplaying{grid-column:1/-1;grid-row:2;max-width:100%;font-size:11px}.episode-control-row{display:grid;grid-template-columns:1fr 1fr;justify-items:center}.episode-control-row>.episode-control-group{grid-row:1}.episode-control-row>.episode-control-group:first-child{grid-column:1}.episode-control-row>.episode-control-group:nth-child(2){grid-column:2}}
 .episode-control-progress{display:flex;align-items:center;gap:10px;color:#cbd5e1;font-size:11px;font-variant-numeric:tabular-nums}
 .episode-control-progress input{flex:1;min-width:0;accent-color:#a5b4fc;cursor:pointer}
 .episode-control-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
@@ -201,7 +201,7 @@ function updateEpisodeNowPlaying(){
   const number=document.getElementById('episodeNowPlayingEpisode');
   if(!name||!number)return;
   const chars=Array.from(activeAnimeTitle||'未命名作品');
-  name.textContent=chars.length>10?chars.slice(0,10).join('')+'…':chars.join('');
+  name.textContent=chars.length>15?chars.slice(0,15).join('')+'…':chars.join('');
   name.title=activeAnimeTitle||'未命名作品';
   number.textContent=activeEpisode?'第'+activeEpisode+'集':'';
 }
@@ -244,7 +244,6 @@ function installEpisodeControls(){
   video.removeAttribute('controls');
   wrap.insertAdjacentHTML('afterend',`
     <div class="episode-custom-controls" id="episodeCustomControls">
-      <div class="episode-control-nowplaying"><div id="episodeNowPlayingTitle" class="episode-control-nowplaying-title"></div><div id="episodeNowPlayingEpisode" class="episode-control-nowplaying-episode"></div></div>
       <div class="episode-control-progress"><span id="episodeCurrentTime">0:00</span><input id="episodeSeek" type="range" min="0" max="1000" value="0" step="1" aria-label="播放進度"><span id="episodeDuration">0:00</span></div>
       <div class="episode-control-row">
         <div class="episode-control-group">
@@ -254,6 +253,7 @@ function installEpisodeControls(){
           <button class="episode-control-btn" id="episodeForward" type="button">+10</button>
           <button class="episode-control-btn" id="episodeNext" type="button">下一集</button>
         </div>
+        <div class="episode-control-nowplaying"><div id="episodeNowPlayingTitle" class="episode-control-nowplaying-title"></div><div id="episodeNowPlayingEpisode" class="episode-control-nowplaying-episode"></div></div>
         <div class="episode-control-group">
           <label style="display:flex;align-items:center;gap:5px;color:#cbd5e1;font-size:11px">音量 <input id="episodeVolume" class="episode-volume" type="range" min="0" max="1" step="0.05" value="1" aria-label="音量"></label>
           <select id="episodeSpeed" class="episode-control-select" aria-label="播放速度"><option value="0.75">0.75x</option><option value="1" selected>1.0x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="1.75">1.75x</option><option value="2">2.0x</option></select>
