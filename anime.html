@@ -178,6 +178,7 @@ function saveEpisodeProgress(value){localStorage.setItem(PROGRESS_KEY,JSON.strin
 let episodeHlsInstance=null;
 let activeAnimeId='';
 let activeAnimeTitle='';
+let activeAnimeImage='';
 let activeEpisode=0,activeEpisodeCount=0;
 let consecutiveEpisodeFailures=0;
 const MAX_CONSECUTIVE_EPISODE_FAILURES=10;
@@ -204,14 +205,30 @@ function restoreVideoPosition(video,status,episode,shouldResume){
   }
 }
 function formatVideoTime(seconds){const s=Math.max(0,Math.floor(seconds));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+function updateMediaSessionMetadata(){
+  if(!('mediaSession' in navigator)||!('MediaMetadata' in window))return;
+  const title=activeAnimeTitle||'ANIME ARCHIVE';
+  const episode=activeEpisode?'第 '+activeEpisode+' 集':'';
+  const artwork=activeAnimeImage?[{src:activeAnimeImage,sizes:'512x512',type:'image/jpeg'}]:[];
+  try{
+    navigator.mediaSession.metadata=new MediaMetadata({
+      title:episode?title+'｜'+episode:title,
+      artist:'ANIME ARCHIVE',
+      album:episode||'動漫線上播放',
+      artwork:artwork
+    });
+  }catch(error){}
+}
 function updateEpisodeNowPlaying(){
   const name=document.getElementById('episodeNowPlayingTitle');
   const number=document.getElementById('episodeNowPlayingEpisode');
-  if(!name||!number)return;
-  const chars=Array.from(activeAnimeTitle||'未命名作品');
-  name.textContent=chars.length>15?chars.slice(0,15).join('')+'…':chars.join('');
-  name.title=activeAnimeTitle||'未命名作品';
-  number.textContent=activeEpisode?'第'+activeEpisode+'集':'';
+  if(name&&number){
+    const chars=Array.from(activeAnimeTitle||'未命名作品');
+    name.textContent=chars.length>15?chars.slice(0,15).join('')+'…':chars.join('');
+    name.title=activeAnimeTitle||'未命名作品';
+    number.textContent=activeEpisode?'第'+activeEpisode+'集':'';
+  }
+  updateMediaSessionMetadata();
 }
 function updateEpisodeControls(){
   const video=document.getElementById('episodeVideo');
@@ -458,6 +475,7 @@ function openEpisodePlayer(episode,autoPlay=true,askResume=false,requestMobileFu
   video.removeAttribute('src');
   video.load();
   video.ontimeupdate=()=>saveVideoPosition(video);
+  video.onplay=()=>updateMediaSessionMetadata();
   video.onpause=()=>saveVideoPosition(video);
   video.onended=()=>{
     saveVideoPosition(video);
@@ -568,6 +586,7 @@ function renderDetail(anime, relations, allAnime){
   activeAnimeTitle=title;
   const japanese=textValue(anime['日文名稱']);
   const image=textValue(anime['圖片網址']);
+  activeAnimeImage=image;
   const tags=textValue(anime['題材標籤']).split(/[、,，]/).map(v=>v.trim()).filter(Boolean);
   const existing=readWatchlist().find(item=>item.anime_id===anime.anime_id);
   const relatedIds=new Set();
