@@ -677,83 +677,94 @@ async function loadDetail(){
   const id=new URLSearchParams(location.search).get('id');
   if(!id){detailRoot.textContent='網址中沒有作品 ID，請從動漫資料庫選擇一部作品。';return;}
   try{
-    // manifest 使用條件式重新驗證；年度資料以 updatedAt 版本化並交給瀏覽器快取。
     const manifestResponse=await fetch('data/manifest.json',{cache:'no-cache'});
     if(!manifestResponse.ok) throw new Error('年度索引讀取失敗');
     const manifest=await manifestResponse.json();
-    const years=Array.isArray(manifest.animeYears)?manifest.animeYears:[];
     const dataVersion=encodeURIComponent(manifest.updatedAt||'latest');
+    const versionedUrl=path=>path+'?v='+dataVersion;
 
-    // 年度資料分批載入，避免一次對 GitHub Pages 發出數十個並行請求。
-    // 503 / 502 / 504 等暫時性錯誤會自動重試，降低偶發服務忙碌造成的整頁失敗。
-    const fetchYearWithRetry=async year=>{
-      const url='data/anime/'+encodeURIComponent(year)+'.json?v='+dataVersion;
+    const fetchJsonWithRetry=async(path,label)=>{
       let lastError=null;
       for(let attempt=0;attempt<4;attempt++){
         try{
-          const response=await fetch(url,{cache:'force-cache'});
-          if(response.ok){
-            const data=await response.json();
-            return Array.isArray(data)?data:[];
-          }
-          lastError=new Error(year+' 年資料讀取失敗（HTTP '+response.status+'）');
-          if(![429,500,502,503,504].includes(response.status)) throw lastError;
+          const response=await fetch(versionedUrl(path),{cache:'force-cache'});
+          if(response.ok)return await response.json();
+          lastError=new Error(label+'讀取失敗（HTTP '+response.status+'）');
+          if(![429,500,502,503,504].includes(response.status))throw lastError;
         }catch(error){
           lastError=error;
-          if(attempt===3) break;
+          if(attempt===3)break;
         }
-        await new Promise(resolve=>setTimeout(resolve,700*(attempt+1)));
+        await new Promise(resolve=>setTimeout(resolve,500*(attempt+1)));
       }
-      throw lastError||new Error(year+' 年資料讀取失敗');
+      throw lastError||new Error(label+'讀取失敗');
     };
-    const animeTask=(async()=>{
-      const result=[];
-      const batchSize=4;
-      for(let i=0;i<years.length;i+=batchSize){
-        const batch=years.slice(i,i+batchSize);
-        const loaded=await Promise.all(batch.map(fetchYearWithRetry));
-        result.push(...loaded);
-      }
-      return result;
-    })();
 
-    const relationTask=Promise.all([
-      fetch('data/relations/all.json?v='+dataVersion,{cache:'force-cache'}).catch(()=>null),
-      fetch('data/relations/manual.json?v='+dataVersion,{cache:'force-cache'}).catch(()=>null)
+    const [indexResult,relationSources]=await Promise.all([
+      fetchJsonWithRetry('data/anime-index.json','作品年份索引'),
+      Promise.all([
+        fetch(versionedUrl('data/relations/all.json'),{cache:'force-cache'}).catch(()=>null),
+        fetch(versionedUrl('data/relations/manual.json'),{cache:'force-cache'}).catch(()=>null)
+      ])
     ]);
 
-    const movieTask=fetch(
-      'data/movies.json?v='+dataVersion,
-      {cache:'force-cache'}
-    ).catch(()=>null);
-
-    const [datasets,relationSources,movieResponse]=await Promise.all([animeTask,relationTask,movieTask]);
-
-    let movieData=[];
-    if(movieResponse&&movieResponse.ok){
-      try{const data=await movieResponse.json();if(Array.isArray(data))movieData=data;}
-      catch(error){console.warn('劇場版資料讀取失敗',error);}
+    if(!indexResult||typeof indexResult!=='object'||Array.isArray(indexResult)){
+      throw new Error('作品年份索引格式不正確');
     }
-    const allAnime=[];
-    const seenAnimeIds=new Set();
-    movieData.concat(datasets.flat()).forEach(item=>{
-      const animeId=textValue(item.anime_id);
-      if(!animeId||seenAnimeIds.has(animeId))return;
-      seenAnimeIds.add(animeId);
-      allAnime.push(item);
-    });
-    const anime=allAnime.find(item=>textValue(item.anime_id)===id);
-    if(!anime){detailRoot.textContent='找不到這部作品，可能資料已更新或連結不正確。';return;}
+    const animeIndex=indexResult;
+    const currentYear=String(animeIndex[id]||'').trim();
 
     let relations=[];
     for(const response of relationSources){
-      if(!response||!response.ok) continue;
+      if(!response||!response.ok)continue;
       try{
         const data=await response.json();
-        if(Array.isArray(data)) relations.push(...data);
+        if(Array.isArray(data))relations.push(...data);
       }catch(error){console.warn('部分系列關聯資料無法讀取',error);}
     }
 
+    const relatedIds=new Set();
+    relations.forEach(rel=>{
+      if(textValue(rel.anime_id)===id)relatedIds.add(textValue(rel.related_anime_id));
+      if(textValue(rel.related_anime_id)===id)relatedIds.add(textValue(rel.anime_id));
+    });
+    relatedIds.delete('');
+    const requiredYears=new Set();
+    if(currentYear)requiredYears.add(currentYear);
+    relatedIds.forEach(relatedId=>{
+      const year=String(animeIndex[relatedId]||'').trim();
+      if(year)requiredYears.add(year);
+    });
+
+    const yearData=await Promise.all(
+      Array.from(requiredYears).map(year=>
+        fetchJsonWithRetry('data/anime/'+encodeURIComponent(year)+'.json',year+' 年作品資料')
+      )
+    );
+    let allAnime=yearData.flat();
+    let anime=allAnime.find(item=>textValue(item.anime_id)===id);
+
+    // 電影不一定會出現在年度動漫索引；僅在主作品或系列關聯找不到年度索引時讀取電影資料。
+    const needsMovies=!currentYear||Array.from(relatedIds).some(relatedId=>!animeIndex[relatedId]);
+    if(needsMovies){
+      try{
+        const movieData=await fetchJsonWithRetry('data/movies.json','劇場版資料');
+        if(Array.isArray(movieData)){
+          if(!anime)anime=movieData.find(item=>textValue(item.anime_id)===id);
+          allAnime=allAnime.concat(movieData);
+        }
+      }catch(error){console.warn('劇場版資料讀取失敗',error);}
+    }
+
+    const seenAnimeIds=new Set();
+    allAnime=allAnime.filter(item=>{
+      const animeId=textValue(item.anime_id);
+      if(!animeId||seenAnimeIds.has(animeId))return false;
+      seenAnimeIds.add(animeId);
+      return true;
+    });
+
+    if(!anime){detailRoot.textContent='找不到這部作品，可能資料已更新或連結不正確。';return;}
     document.title=(textValue(anime['中文名稱'])||textValue(anime['日文名稱'])||'作品詳細頁')+'｜ANIME ARCHIVE';
     renderDetail(anime,relations,allAnime);
   }catch(error){
