@@ -604,8 +604,8 @@ function renderDetail(anime, relations, allAnime){
     : '<div class="poster detail-poster">✦</div>';
   const isMovie=textValue(anime['動畫類型'])==='電影';
   const fields=isMovie?[
-    ['日本上映日期',anime['首播日期']],
-    ['台灣上映日期',anime['台灣上映日期']],
+    ['日本上映日期',anime['日本首播日期']],
+    ['台灣上映日期',anime['台灣首播日期']],
     ['動畫類型',anime['動畫類型']],
     ['製作公司',anime['製作公司']]
   ]:[
