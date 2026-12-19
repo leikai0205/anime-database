@@ -244,6 +244,8 @@ function updateEpisodeControls(){
   const play=document.getElementById('episodePlayPause');
   if(seek){seek.max=duration>0?Math.floor(duration*10):1000;seek.value=duration>0?Math.floor(video.currentTime*10):0;}
   if(volume)volume.value=String(video.muted?0:video.volume);
+  const speed=document.getElementById('episodeSpeed');
+  if(speed)speed.value=String(video.defaultPlaybackRate||video.playbackRate||1);
   if(volumeIcon){
     volumeIcon.textContent=video.muted||video.volume===0?'🔇':video.volume<=0.33?'🔈':video.volume<=0.66?'🔉':'🔊';
     volumeIcon.setAttribute('aria-label',video.muted?'取消靜音':'靜音');
@@ -350,7 +352,7 @@ function installEpisodeControls(){
     video.muted=video.volume===0;
     updateEpisodeControls();
   });
-  byId('episodeSpeed').addEventListener('change',event=>{video.playbackRate=Number(event.target.value);});
+  byId('episodeSpeed').addEventListener('change',event=>{const rate=Number(event.target.value)||1;video.defaultPlaybackRate=rate;video.playbackRate=rate;updateEpisodeControls();});
   byId('episodePip').addEventListener('click',async()=>{
     const status=byId('episodePlayerStatus');
     try{
@@ -473,6 +475,8 @@ function openEpisodePlayer(episode,autoPlay=true,askResume=false,requestMobileFu
   destroyEpisodeHls();
   video.pause();
   video.removeAttribute('src');
+  // 將目前倍速設為預設值，讓切換集數後重新載入媒體時仍保留倍速。
+  video.playbackRate=video.defaultPlaybackRate||video.playbackRate||1;
   video.load();
   video.ontimeupdate=()=>saveVideoPosition(video);
   video.onplay=()=>updateMediaSessionMetadata();
