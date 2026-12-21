@@ -427,7 +427,14 @@ async function loadHomepageAnime() {
       [shuffledCurrent[i], shuffledCurrent[j]] = [shuffledCurrent[j], shuffledCurrent[i]];
     }
     renderAnimeCards('currentAnimeGrid', shuffledCurrent.slice(0, 12));
-    renderAnimeCards('nextAnimeGrid', result.next.slice(0, 12));
+
+    // 每次進入首頁都重新隨機抽選 12 部下一季作品
+    const shuffledNext = [...result.next];
+    for (let i = shuffledNext.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffledNext[i], shuffledNext[j]] = [shuffledNext[j], shuffledNext[i]];
+    }
+    renderAnimeCards('nextAnimeGrid', shuffledNext.slice(0, 12));
     renderAnimeCards('recentAnimeGrid', result.recent.slice(0, 12));
   } catch (error) {
     showGridMessage('currentAnimeGrid', '當季資料載入失敗，請稍後重新整理。');
