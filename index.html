@@ -420,7 +420,13 @@ async function loadHomepageAnime() {
       throw new Error('首頁 JSON 資料格式不正確');
     }
 
-    renderAnimeCards('currentAnimeGrid', result.current.slice(0, 12));
+    // 每次進入首頁都重新隨機抽選 12 部當季作品
+    const shuffledCurrent = [...result.current];
+    for (let i = shuffledCurrent.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffledCurrent[i], shuffledCurrent[j]] = [shuffledCurrent[j], shuffledCurrent[i]];
+    }
+    renderAnimeCards('currentAnimeGrid', shuffledCurrent.slice(0, 12));
     renderAnimeCards('nextAnimeGrid', result.next.slice(0, 12));
     renderAnimeCards('recentAnimeGrid', result.recent.slice(0, 12));
   } catch (error) {
