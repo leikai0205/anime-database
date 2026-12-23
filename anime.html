@@ -163,7 +163,7 @@ const WATCHLIST_KEY = 'animeArchiveWatchlist';
 const PROGRESS_KEY = 'animeArchiveEpisodeProgress';
 const detailRoot = document.getElementById('detailContent');
 
-function textValue(value){return String(value ?? '').trim();}
+function textValue(value){return String(value ?? '').replace(/\\t|[\t\r\n]+/g,' ').replace(/\s+/g,' ').trim();}
 function escapeHtml(value){
   return textValue(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
