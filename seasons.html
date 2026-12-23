@@ -124,7 +124,7 @@ const seasonNames={'01':'冬季','04':'春季','07':'夏季','10':'秋季'};
 const weekOrder={'星期一':1,'星期二':2,'星期三':3,'星期四':4,'星期五':5,'星期六':6,'星期日':7};
 let manifest=null, availableSeasons=[], selectedSeason='', animeCache=new Map(), seasonCache=new Map();
 function esc(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function titleOf(a){return a['中文名稱']||a['日文名稱']||a['其他名稱']||'未命名作品';}
+function titleOf(a){return String(a['中文名稱']||a['日文名稱']||a['其他名稱']||'未命名作品').replace(/\\t|[\t\r\n]+/g,' ').replace(/\s+/g,' ').trim();}
 async function getJson(path){const r=await fetch(path);if(!r.ok)throw new Error('讀取失敗：'+path);return r.json();}
 function seasonLabel(key){return key.slice(0,4)+' 年 '+(seasonNames[key.slice(4)]||'季度');}
 function renderYearGrid(data){
