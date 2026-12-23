@@ -138,6 +138,9 @@
 
 @media(max-width:700px){.episode-player{padding:11px;border-radius:12px}.episode-player-head{align-items:flex-start;flex-direction:column;gap:7px}.episode-video-wrap{border-radius:8px}}
 
+.detail-nav-search{flex:0 1 230px;min-width:150px;margin-left:auto}
+.detail-nav-search .search{width:100%;min-width:0}
+@media(max-width:760px){.detail-nav-search{flex:1 1 100%;width:100%;min-width:0;margin:8px 0 0}.detail-nav-search .search{width:100%}}
 </style>
 <link rel="stylesheet" href="theme.css?v=20261205-3">
 </head>
@@ -151,6 +154,9 @@
     <a href="database.html">動漫資料庫</a>
     <a href="watchlist.html">我的追番</a>
   </nav>
+  <form class="detail-nav-search" action="database.html" method="get">
+    <input class="search" type="search" name="q" placeholder="搜尋動漫作品..." aria-label="搜尋動漫作品">
+  </form>
 </header>
 <main class="wrap">
 <div class="detail-heading-row"><div class="detail-heading-copy"><h1 id="detailChineseTitle" class="page-title detail-title">作品名稱</h1><div id="detailJapaneseTitle" class="detail-jp"></div></div><div id="detailHeadingActions" class="detail-heading-actions"></div></div>
