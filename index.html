@@ -413,12 +413,24 @@ function parseUpdatedTime(value) {
   return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), hour, Number(match[6]), Number(match[7])).getTime();
 }
 
+let homepageDataPromise = null;
+
+function getHomepageData() {
+  if (!homepageDataPromise) {
+    homepageDataPromise = fetch('data/homepage.json', { cache: 'no-store' })
+      .then(response => {
+        if (!response.ok) {
+          throw new Error('首頁 JSON 讀取失敗：HTTP ' + response.status);
+        }
+        return response.json();
+      });
+  }
+  return homepageDataPromise;
+}
+
 async function loadHomepageAnime() {
   try {
-    const response = await fetch('data/homepage.json', { cache: 'no-store' });
-    if (!response.ok) throw new Error('首頁 JSON 讀取失敗：HTTP ' + response.status);
-
-    const result = await response.json();
+    const result = await getHomepageData();
     if (!result.success || !Array.isArray(result.current) ||
         !Array.isArray(result.next) || !Array.isArray(result.recent)) {
       throw new Error('首頁 JSON 資料格式不正確');
@@ -595,9 +607,7 @@ function renderWeeklyDay(dayNumber) {
 async function loadHomepageWeekly() {
   const content = document.getElementById('weeklyContent');
   try {
-    const homeResponse = await fetch('data/homepage.json', {cache:'no-store'});
-    if (!homeResponse.ok) throw new Error('首頁資料讀取失敗');
-    const home = await homeResponse.json();
+    const home = await getHomepageData();
     const season = String(home.currentSeason || '');
     if (!/^\d{6}$/.test(season)) throw new Error('當季代碼不正確');
 
