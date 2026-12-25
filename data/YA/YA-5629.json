@@ -1,0 +1,18 @@
+{
+  "anime_id": "YA-5629",
+  "youranimes_id": "5629",
+  "episode_count": 1,
+  "episodes": [
+    1
+  ],
+  "files": [
+    {
+      "ep": 1,
+      "file": "5629-01.m3u8",
+      "path": "/5629/5629-01.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5629/5629-01.m3u8"
+    }
+  ],
+  "source_version": "sites/m3u8-hosting-25f2a/versions/675e970cd5f4c3c0",
+  "updated_at": "2026-12-25T08:14:55.770Z"
+}
