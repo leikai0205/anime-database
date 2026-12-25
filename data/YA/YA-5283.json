@@ -1,0 +1,137 @@
+{
+  "anime_id": "YA-5283",
+  "youranimes_id": "5283",
+  "episode_count": 18,
+  "episodes": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+  ],
+  "files": [
+    {
+      "ep": 1,
+      "file": "5283-01.m3u8",
+      "path": "/5283/5283-01.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5283/5283-01.m3u8"
+    },
+    {
+      "ep": 2,
+      "file": "5283-02.m3u8",
+      "path": "/5283/5283-02.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5283/5283-02.m3u8"
+    },
+    {
+      "ep": 3,
+      "file": "5283-03.m3u8",
+      "path": "/5283/5283-03.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5283/5283-03.m3u8"
+    },
+    {
+      "ep": 4,
+      "file": "5283-04.m3u8",
+      "path": "/5283/5283-04.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5283/5283-04.m3u8"
+    },
+    {
+      "ep": 5,
+      "file": "5283-05.m3u8",
+      "path": "/5283/5283-05.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5283/5283-05.m3u8"
+    },
+    {
+      "ep": 6,
+      "file": "5283-06.m3u8",
+      "path": "/5283/5283-06.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5283/5283-06.m3u8"
+    },
+    {
+      "ep": 7,
+      "file": "5283-07.m3u8",
+      "path": "/5283/5283-07.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5283/5283-07.m3u8"
+    },
+    {
+      "ep": 8,
+      "file": "5283-08.m3u8",
+      "path": "/5283/5283-08.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5283/5283-08.m3u8"
+    },
+    {
+      "ep": 9,
+      "file": "5283-09.m3u8",
+      "path": "/5283/5283-09.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5283/5283-09.m3u8"
+    },
+    {
+      "ep": 10,
+      "file": "5283-10.m3u8",
+      "path": "/5283/5283-10.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5283/5283-10.m3u8"
+    },
+    {
+      "ep": 11,
+      "file": "5283-11.m3u8",
+      "path": "/5283/5283-11.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5283/5283-11.m3u8"
+    },
+    {
+      "ep": 12,
+      "file": "5283-12.m3u8",
+      "path": "/5283/5283-12.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5283/5283-12.m3u8"
+    },
+    {
+      "ep": 13,
+      "file": "5283-13.m3u8",
+      "path": "/5283/5283-13.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5283/5283-13.m3u8"
+    },
+    {
+      "ep": 14,
+      "file": "5283-14.m3u8",
+      "path": "/5283/5283-14.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5283/5283-14.m3u8"
+    },
+    {
+      "ep": 15,
+      "file": "5283-15.m3u8",
+      "path": "/5283/5283-15.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5283/5283-15.m3u8"
+    },
+    {
+      "ep": 16,
+      "file": "5283-16.m3u8",
+      "path": "/5283/5283-16.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5283/5283-16.m3u8"
+    },
+    {
+      "ep": 17,
+      "file": "5283-17.m3u8",
+      "path": "/5283/5283-17.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5283/5283-17.m3u8"
+    },
+    {
+      "ep": 18,
+      "file": "5283-18.m3u8",
+      "path": "/5283/5283-18.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5283/5283-18.m3u8"
+    }
+  ],
+  "source_version": "sites/m3u8-hosting-25f2a/versions/675e970cd5f4c3c0",
+  "updated_at": "2026-12-25T08:14:41.878Z"
+}
