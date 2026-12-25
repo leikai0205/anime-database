@@ -2,6 +2,7 @@
   "anime_id": "YA-360",
   "youranimes_id": "360",
   "episode_count": 48,
+  "episode_digits": 2,
   "episodes": [
     1,
     2,
@@ -52,5 +53,5 @@
     47,
     48
   ],
-  "updated_at": "2026-12-25T08:51:59.503Z"
+  "updated_at": "2026-12-25T09:07:22.520Z"
 }
