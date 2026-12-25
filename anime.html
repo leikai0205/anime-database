@@ -502,7 +502,16 @@ function openEpisodePlayer(episode,autoPlay=true,askResume=false,requestMobileFu
     const finishedPositions=readVideoPositions();
     delete finishedPositions[finishedKey];
     localStorage.setItem(VIDEO_POSITION_KEY,JSON.stringify(finishedPositions));
-    getAdjacentEpisode(activeEpisode,1).then(nextEpisode=>{if(nextEpisode!==null){status.textContent='正在跳過不存在的影片，接續播放第 '+nextEpisode+' 集…';openEpisodePlayer(nextEpisode,true);}else status.textContent='後續沒有找到影片。';});
+
+    // 依照 Firebase JSON 的實際影片清單尋找下一集
+    const nextEpisode=getAdjacentEpisode(activeEpisode,1);
+
+    if(nextEpisode!==null){
+      status.textContent='即將自動播放第 '+nextEpisode+' 集…';
+      openEpisodePlayer(nextEpisode,true);
+    }else{
+      status.textContent='已經是最後一集，沒有後續影片了。';
+    }
   };
   const prepareResumePrompt=()=>{
     if(!showResumePrompt||!resumePrompt)return false;
