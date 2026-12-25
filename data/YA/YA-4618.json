@@ -1,0 +1,102 @@
+{
+  "anime_id": "YA-4618",
+  "youranimes_id": "4618",
+  "episode_count": 13,
+  "episodes": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13
+  ],
+  "files": [
+    {
+      "ep": 1,
+      "file": "4618-01.m3u8",
+      "path": "/4618/4618-01.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/4618/4618-01.m3u8"
+    },
+    {
+      "ep": 2,
+      "file": "4618-02.m3u8",
+      "path": "/4618/4618-02.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/4618/4618-02.m3u8"
+    },
+    {
+      "ep": 3,
+      "file": "4618-03.m3u8",
+      "path": "/4618/4618-03.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/4618/4618-03.m3u8"
+    },
+    {
+      "ep": 4,
+      "file": "4618-04.m3u8",
+      "path": "/4618/4618-04.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/4618/4618-04.m3u8"
+    },
+    {
+      "ep": 5,
+      "file": "4618-05.m3u8",
+      "path": "/4618/4618-05.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/4618/4618-05.m3u8"
+    },
+    {
+      "ep": 6,
+      "file": "4618-06.m3u8",
+      "path": "/4618/4618-06.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/4618/4618-06.m3u8"
+    },
+    {
+      "ep": 7,
+      "file": "4618-07.m3u8",
+      "path": "/4618/4618-07.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/4618/4618-07.m3u8"
+    },
+    {
+      "ep": 8,
+      "file": "4618-08.m3u8",
+      "path": "/4618/4618-08.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/4618/4618-08.m3u8"
+    },
+    {
+      "ep": 9,
+      "file": "4618-09.m3u8",
+      "path": "/4618/4618-09.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/4618/4618-09.m3u8"
+    },
+    {
+      "ep": 10,
+      "file": "4618-10.m3u8",
+      "path": "/4618/4618-10.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/4618/4618-10.m3u8"
+    },
+    {
+      "ep": 11,
+      "file": "4618-11.m3u8",
+      "path": "/4618/4618-11.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/4618/4618-11.m3u8"
+    },
+    {
+      "ep": 12,
+      "file": "4618-12.m3u8",
+      "path": "/4618/4618-12.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/4618/4618-12.m3u8"
+    },
+    {
+      "ep": 13,
+      "file": "4618-13.m3u8",
+      "path": "/4618/4618-13.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/4618/4618-13.m3u8"
+    }
+  ],
+  "source_version": "sites/m3u8-hosting-25f2a/versions/675e970cd5f4c3c0",
+  "updated_at": "2026-12-25T08:14:27.709Z"
+}
