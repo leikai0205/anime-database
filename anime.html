@@ -186,15 +186,18 @@ let activeAnimeId='';
 let activeAnimeTitle='';
 let activeAnimeImage='';
 let activeEpisode=0,activeEpisodeCount=0;
+let activeEpisodeList=[];
+let activeEpisodeDigits=2;
+let activeFirebaseId='';
 let consecutiveEpisodeFailures=0;
 const MAX_CONSECUTIVE_EPISODE_FAILURES=10;
 const VIDEO_POSITION_KEY='animeArchiveVideoPositions';
 const EPISODE_FILE_CHECKS=new Map();
 let revealEpisodeInRange=()=>{};
-function getEpisodeSource(episode){const id=String(activeAnimeId).replace(/^YA-/i,'');const digits=activeEpisodeCount>=1000?4:activeEpisodeCount>=100?3:2;return 'https://m3u8-hosting-25f2a.web.app/'+id+'/'+id+'-'+String(episode).padStart(digits,'0')+'.m3u8?v='+Date.now();}
-async function episodeFileExists(episode){return true;}
-async function getAdjacentEpisode(episode,direction){const next=episode+direction;return next>=1&&next<=activeEpisodeCount?next:null;}
-function skipFailedEpisode(episode){if(activeEpisode!==episode)return;consecutiveEpisodeFailures++;const status=document.getElementById('episodePlayerStatus');if(consecutiveEpisodeFailures>=MAX_CONSECUTIVE_EPISODE_FAILURES){if(status)status.textContent='已連續 '+MAX_CONSECUTIVE_EPISODE_FAILURES+' 集找不到影片，已停止自動尋找。你可以手動選擇其他集數重新播放。';return;}const next=episode+1;if(next<=activeEpisodeCount){if(status)status.textContent='第 '+episode+' 集無法載入（連續 '+consecutiveEpisodeFailures+'/'+MAX_CONSECUTIVE_EPISODE_FAILURES+' 集），正在嘗試第 '+next+' 集…';openEpisodePlayer(next,true);}else{if(status)status.textContent='後續沒有更多集數。';}}
+function getEpisodeSource(episode){const id=activeFirebaseId||String(activeAnimeId).replace(/^YA-/i,'');return 'https://m3u8-hosting-25f2a.web.app/'+id+'/'+id+'-'+String(episode).padStart(activeEpisodeDigits,'0')+'.m3u8?v='+Date.now();}
+async function episodeFileExists(episode){return activeEpisodeList.includes(Number(episode));}
+function getAdjacentEpisode(episode,direction){const index=activeEpisodeList.indexOf(Number(episode));const nextIndex=index+direction;return index>=0&&nextIndex>=0&&nextIndex<activeEpisodeList.length?activeEpisodeList[nextIndex]:null;}
+function skipFailedEpisode(episode){if(activeEpisode!==episode)return;consecutiveEpisodeFailures++;const status=document.getElementById('episodePlayerStatus');if(consecutiveEpisodeFailures>=MAX_CONSECUTIVE_EPISODE_FAILURES){if(status)status.textContent='已連續 '+MAX_CONSECUTIVE_EPISODE_FAILURES+' 集找不到影片，已停止自動尋找。你可以手動選擇其他集數重新播放。';return;}const next=getAdjacentEpisode(episode,1);if(next!==null){if(status)status.textContent='第 '+episode+' 集無法載入（連續 '+consecutiveEpisodeFailures+'/'+MAX_CONSECUTIVE_EPISODE_FAILURES+' 集），正在嘗試第 '+next+' 集…';openEpisodePlayer(next,true);}else{if(status)status.textContent='後續沒有更多已上傳的集數。';}}
 function readVideoPositions(){try{const value=JSON.parse(localStorage.getItem(VIDEO_POSITION_KEY)||'{}');return value&&typeof value==='object'?value:{};}catch(error){return {};}}
 function saveVideoPosition(video){
   if(!activeAnimeId||!activeEpisode||!video||!Number.isFinite(video.currentTime)||video.currentTime<1)return;
@@ -263,8 +266,8 @@ function updateEpisodeControls(){
   if(play)play.textContent=video.paused?'▶':'Ⅱ';
   const prev=document.getElementById('episodePrev');
   const next=document.getElementById('episodeNext');
-  if(prev)prev.disabled=activeEpisode<=1;
-  if(next)next.disabled=activeEpisode>=activeEpisodeCount;
+  if(prev)prev.disabled=getAdjacentEpisode(activeEpisode,-1)===null;
+  if(next)next.disabled=getAdjacentEpisode(activeEpisode,1)===null;
   const pip=document.getElementById('episodePip');
   const webkitPipSupported=typeof video.webkitSupportsPresentationMode==='function'&&video.webkitSupportsPresentationMode('picture-in-picture');
   const standardPipSupported=!!(document.pictureInPictureEnabled&&typeof video.requestPictureInPicture==='function');
@@ -590,8 +593,13 @@ document.addEventListener('keydown',event=>{
   }
 },true);
 
-function renderDetail(anime, relations, allAnime){
+function renderDetail(anime, relations, allAnime, episodeData){
   activeAnimeId=textValue(anime.anime_id);
+  activeFirebaseId=textValue(episodeData&&episodeData.youranimes_id)||activeAnimeId.replace(/^YA-/i,'');
+  activeEpisodeList=Array.isArray(episodeData&&episodeData.episodes)?Array.from(new Set(episodeData.episodes.map(Number).filter(n=>Number.isInteger(n)&&n>0))).sort((a,b)=>a-b):[];
+  activeEpisodeCount=activeEpisodeList.length;
+  const declaredDigits=Number(episodeData&&episodeData.episode_digits);
+  activeEpisodeDigits=declaredDigits>=1&&declaredDigits<=6?declaredDigits:(activeEpisodeList.length?String(Math.max(...activeEpisodeList)).length<=2?2:String(Math.max(...activeEpisodeList)).length<=3?3:4:2);
   const title=textValue(anime['中文名稱'])||textValue(anime['日文名稱'])||'未命名作品';
   activeAnimeTitle=title;
   const japanese=textValue(anime['日文名稱']);
@@ -632,60 +640,61 @@ function renderDetail(anime, relations, allAnime){
       '<div class="detail-info'+(isMovie?' movie-info':'')+'">'+fields.map(([label,value])=>'<div class="info"><small>'+label+'</small>'+escapeHtml(textValue(value)||'尚無資料')+'</div>').join('')+'</div>'+
       (tags.length?'<div class="detail-classification"><div class="detail-classification-label">分類</div><div class="detail-tags">'+tags.map(tag=>'<span class="chip">'+escapeHtml(tag)+'</span>').join('')+'</div></div>':'')+
       '</div></div>'+
-    ((isMovie||Math.max(Number(anime['總集數'])||0,Number(anime['已播出集數'])||0)>0)?'<section class="panel episode-section"><h2 class="section-title">集數紀錄</h2><p class="detail-jp">'+(isMovie?'點選第1集即可播放電影，並記錄觀看進度。':'點選有播放來源的集數即可播放；目前僅部分作品提供線上播放來源。')+'</p><div id="episodePlayer" class="episode-player" hidden><div class="episode-player-head"><div id="episodePlayerTitle" class="episode-player-title">正在播放：選擇集數</div><span class="episode-player-tag">HLS 自動連播</span></div><div class="episode-video-wrap"><video id="episodeVideo" class="episode-video" controls playsinline preload="metadata"></video></div><div id="episodePlayerStatus" class="episode-player-status">正在準備播放…</div></div><div id="episodeGrid" class="episode-grid"></div><div class="episode-legend"><span><i style="background:#3b82f6"></i>目前已播出</span><span><i style="background:#4ade80"></i>我的最後觀看紀錄</span></div></section>':'')+
+    (episodeData&&typeof episodeData==='object'?'<section class="panel episode-section"><h2 class="section-title">可播放集數</h2><p class="detail-jp">以下只列出實際存在於影片清單中的集數。</p><div id="episodePlayer" class="episode-player" hidden><div class="episode-player-head"><div id="episodePlayerTitle" class="episode-player-title">正在播放：選擇集數</div><span class="episode-player-tag">HLS 自動連播</span></div><div class="episode-video-wrap"><video id="episodeVideo" class="episode-video" controls playsinline preload="metadata"></video></div><div id="episodePlayerStatus" class="episode-player-status">正在準備播放…</div></div><div id="episodeGrid" class="episode-grid"></div><div class="episode-legend"><span><i style="background:#4ade80"></i>我的最後觀看紀錄</span></div></section>':'')+
 (related.length?'<section class="panel detail-section"><h2 class="section-title">系列作品</h2><div class="detail-series">'+related.map(item=>'<a class="series-card" href="anime.html?id='+encodeURIComponent(textValue(item.anime_id))+'">'+(textValue(item['圖片網址'])?'<img src="'+escapeHtml(item['圖片網址'])+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'<div class="poster">✦</div>')+'<div class="series-name">'+escapeHtml(textValue(item['中文名稱'])||textValue(item['日文名稱'])||'未命名作品')+'</div><div class="series-meta">'+escapeHtml((textValue(item['所屬季度']).match(/^\s*(\d{4})/)||[])[1]||'')+'</div></a>').join('')+'</div></section>':'');
 
   document.getElementById('detailHeadingActions').innerHTML='<button id="watchlistButton" class="detail-action" type="button">'+(existing?'✓ 已加入我的追番':'＋ 加入我的追番')+'</button><a class="detail-action secondary" href="'+(isMovie?'movies.html':'seasons.html')+'">'+(isMovie?'返回劇場版':'返回TV動漫')+'</a>';
-  if(isMovie){
+  if(episodeData&&typeof episodeData==='object'){
     const grid=document.getElementById('episodeGrid');
-    const syncMovieWatched=()=>{
-      const watched=Number(readEpisodeProgress()[anime.anime_id])===1;
-      grid.innerHTML='<button type="button" class="episode-button'+(watched?' is-last-watched':'')+'" data-movie-episode="1" aria-pressed="'+watched+'">第1集</button>';
-    };
-    syncMovieWatched();
-    grid.addEventListener('click',event=>{
-      const button=event.target.closest('[data-movie-episode]');
-      if(!button)return;
+    if(activeEpisodeList.length){
       const progress=readEpisodeProgress();
-      progress[anime.anime_id]=1;
-      saveEpisodeProgress(progress);
-      syncMovieWatched();
-      consecutiveEpisodeFailures=0;
-      openEpisodePlayer(1,true,false,true);
-    });
-  }
-  const totalEpisodes=Math.max(0,Math.floor(Number(anime['總集數'])||0));
-  const airedEpisodes=Math.max(0,Math.floor(Number(anime['已播出集數'])||0));
-  const episodeCount=isMovie?1:Math.max(totalEpisodes,airedEpisodes);
-  activeEpisodeCount=episodeCount;
-  if(isMovie)installEpisodeControls();
-  if(!isMovie&&episodeCount>0){
-    const progress=readEpisodeProgress();
-    const lastWatched=Math.max(0,Math.min(episodeCount,Number(progress[anime.anime_id])||0));
-    const grid=document.getElementById('episodeGrid');
-    let selectedEpisodeRange=0;
-    function renderEpisodeButtons(){
-      const current=Number(readEpisodeProgress()[anime.anime_id])||0,rangeSize=100,rangeCount=Math.ceil(episodeCount/rangeSize);
-      const ranges=episodeCount>100?Array.from({length:rangeCount},(_,i)=>{const s=i*rangeSize+1,e=Math.min(episodeCount,(i+1)*rangeSize);return '<button type="button" class="episode-range-button'+(i===selectedEpisodeRange?' is-selected':'')+'" data-episode-range="'+i+'">'+s+'～'+e+'集</button>';}).join(''):'';
-      const start=selectedEpisodeRange*rangeSize+1,end=Math.min(episodeCount,start+rangeSize-1);
-      const buttons=Array.from({length:end-start+1},(_,i)=>{const ep=start+i,classes=['episode-button'];if(ep<=airedEpisodes)classes.push('is-aired');if(ep===current)classes.push('is-last-watched');if(ep===activeEpisode&&document.getElementById('episodePlayer')&&!document.getElementById('episodePlayer').hidden)classes.push('is-playing');return '<button type="button" class="'+classes.join(' ')+'" data-episode="'+ep+'" aria-label="記錄看到第'+ep+'集">第'+ep+'集</button>';}).join('');
-      grid.innerHTML=(ranges?'<div class="episode-range-list">'+ranges+'</div>':'')+'<div class="episode-grid-items">'+buttons+'</div>';
-    }
-    revealEpisodeInRange=episode=>{const range=Math.floor((episode-1)/100);if(range!==selectedEpisodeRange){selectedEpisodeRange=range;renderEpisodeButtons();}};
-    renderEpisodeButtons();
-    installEpisodeControls();
-    grid.addEventListener('click',event=>{
-      const range=event.target.closest('[data-episode-range]');if(range){selectedEpisodeRange=Number(range.dataset.episodeRange)||0;renderEpisodeButtons();return;}
-      const button=event.target.closest('[data-episode]');
-      if(!button)return;
-      const progress=readEpisodeProgress();
-      const episode=Number(button.dataset.episode);
-      consecutiveEpisodeFailures=0;
-      progress[anime.anime_id]=episode;
-      saveEpisodeProgress(progress);
-      episodeFileExists(episode).then(async ok=>{if(ok)openEpisodePlayer(episode,true,true,true);else{const status=document.getElementById('episodePlayerStatus');if(status)status.textContent='第 '+episode+' 集不存在，正在尋找下一集…';const next=await getAdjacentEpisode(episode,1);if(next!==null)openEpisodePlayer(next,true,false,true);else if(status)status.textContent='第 '+episode+' 集不存在，後續也沒有找到影片。';}});
+      const currentWatched=Number(progress[anime.anime_id])||0;
+      let selectedEpisodeRange=0;
+      const rangeSize=100;
+      function renderEpisodeButtons(){
+        const current=Number(readEpisodeProgress()[anime.anime_id])||0;
+        const pageCount=Math.ceil(activeEpisodeList.length/rangeSize);
+        const ranges=pageCount>1?Array.from({length:pageCount},(_,i)=>{
+          const pageEpisodes=activeEpisodeList.slice(i*rangeSize,(i+1)*rangeSize);
+          return '<button type="button" class="episode-range-button'+(i===selectedEpisodeRange?' is-selected':'')+'" data-episode-range="'+i+'">'+pageEpisodes[0]+'～'+pageEpisodes[pageEpisodes.length-1]+'集</button>';
+        }).join(''):'';
+        const pageEpisodes=activeEpisodeList.slice(selectedEpisodeRange*rangeSize,(selectedEpisodeRange+1)*rangeSize);
+        const buttons=pageEpisodes.map(ep=>{
+          const classes=['episode-button'];
+          if(ep===current)classes.push('is-last-watched');
+          if(ep===activeEpisode&&document.getElementById('episodePlayer')&&!document.getElementById('episodePlayer').hidden)classes.push('is-playing');
+          return '<button type="button" class="'+classes.join(' ')+'" data-episode="'+ep+'" aria-label="播放第'+ep+'集">第'+ep+'集</button>';
+        }).join('');
+        grid.innerHTML=(ranges?'<div class="episode-range-list">'+ranges+'</div>':'')+'<div class="episode-grid-items">'+buttons+'</div>';
+      }
+      revealEpisodeInRange=episode=>{
+        const index=activeEpisodeList.indexOf(Number(episode));
+        if(index<0)return;
+        const page=Math.floor(index/rangeSize);
+        if(page!==selectedEpisodeRange){selectedEpisodeRange=page;renderEpisodeButtons();}
+      };
+      if(currentWatched&&!activeEpisodeList.includes(currentWatched)){
+        // 保留既有觀看紀錄，但不把已不存在的集數顯示成可播放按鈕。
+      }
       renderEpisodeButtons();
-    });
+      installEpisodeControls();
+      grid.addEventListener('click',event=>{
+        const range=event.target.closest('[data-episode-range]');
+        if(range){selectedEpisodeRange=Number(range.dataset.episodeRange)||0;renderEpisodeButtons();return;}
+        const button=event.target.closest('[data-episode]');
+        if(!button)return;
+        const episode=Number(button.dataset.episode);
+        consecutiveEpisodeFailures=0;
+        const savedProgress=readEpisodeProgress();
+        savedProgress[anime.anime_id]=episode;
+        saveEpisodeProgress(savedProgress);
+        openEpisodePlayer(episode,true,true,true);
+        renderEpisodeButtons();
+      });
+    }else{
+      grid.innerHTML='<p class="detail-jp">目前尚未上傳任何集數。</p>';
+    }
+    installEpisodeControls();
   }
   document.getElementById('watchlistButton').addEventListener('click',()=>{
     const list=readWatchlist();
@@ -797,7 +806,18 @@ async function loadDetail(){
 
     if(!anime){detailRoot.textContent='找不到這部作品，可能資料已更新或連結不正確。';return;}
     document.title=(textValue(anime['中文名稱'])||textValue(anime['日文名稱'])||'作品詳細頁')+'｜ANIME ARCHIVE';
-    renderDetail(anime,relations,allAnime);
+    let episodeData=null;
+    try{
+      const episodeResponse=await fetch(versionedUrl('data/YA/'+encodeURIComponent(id)+'.json'),{cache:'force-cache'});
+      if(episodeResponse.ok){
+        const parsed=await episodeResponse.json();
+        if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed)&&Array.isArray(parsed.episodes))episodeData=parsed;
+        else console.warn('作品集數 JSON 格式不正確：',id);
+      }else if(episodeResponse.status!==404){
+        console.warn('作品集數 JSON 讀取失敗：HTTP '+episodeResponse.status,id);
+      }
+    }catch(episodeError){console.warn('作品集數 JSON 讀取失敗：',id,episodeError);}
+    renderDetail(anime,relations,allAnime,episodeData);
   }catch(error){
     detailRoot.className='empty';
     detailRoot.textContent='作品資料載入失敗，請稍後重新整理。'+(error.message?'（'+error.message+'）':'');
