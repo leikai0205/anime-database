@@ -2,6 +2,7 @@
   "anime_id": "YA-6295",
   "youranimes_id": "6295",
   "episode_count": 12,
+  "episode_digits": 2,
   "episodes": [
     1,
     2,
@@ -16,5 +17,5 @@
     11,
     12
   ],
-  "updated_at": "2026-12-25T08:54:35.480Z"
+  "updated_at": "2026-12-25T09:10:06.062Z"
 }
