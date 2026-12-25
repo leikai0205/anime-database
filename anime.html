@@ -638,6 +638,10 @@ function renderDetail(anime, relations, allAnime, episodeData){
     ? '<img class="detail-poster" src="'+escapeHtml(image)+'" alt="'+escapeHtml(title)+'" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">'
     : '<div class="poster detail-poster">✦</div>';
   const isMovie=textValue(anime['動畫類型'])==='電影';
+  // 已播出集數優先採用 Google 試算表；只有試算表沒有資料時，才以實際影片清單最大集數補上。
+  const sheetAiredEpisodes=textValue(anime['已播出集數']);
+  const maxUploadedEpisode=activeEpisodeList.length?Math.max(...activeEpisodeList):0;
+  const airedEpisodesValue=sheetAiredEpisodes|| (maxUploadedEpisode>0?String(maxUploadedEpisode):'');
   const fields=isMovie?[
     ['日本上映日期',anime['日本首播日期']],
     ['台灣上映日期',anime['台灣首播日期']],
@@ -646,7 +650,7 @@ function renderDetail(anime, relations, allAnime, episodeData){
   ]:[
     ['首播日期',anime['日本首播日期']],
     ['總集數',anime['總集數']?anime['總集數']+' 集':'未公布'],
-    ['已播出集數',anime['已播出集數']?anime['已播出集數']+' 集':'尚無資料'],
+    ['已播出集數',airedEpisodesValue?airedEpisodesValue+' 集':'尚無資料'],
     ['播出狀態',anime['播出狀態']],
     ['所屬年份',(textValue(anime['所屬季度']).match(/^\s*(\d{4})/)||[])[1]||''],
     ['製作公司',anime['製作公司']]
