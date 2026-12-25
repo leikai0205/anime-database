@@ -2,6 +2,7 @@
   "anime_id": "YA-1851",
   "youranimes_id": "1851",
   "episode_count": 480,
+  "episode_digits": 4,
   "episodes": [
     1,
     2,
@@ -484,5 +485,5 @@
     506,
     507
   ],
-  "updated_at": "2026-12-25T08:52:39.609Z"
+  "updated_at": "2026-12-25T09:08:03.645Z"
 }
