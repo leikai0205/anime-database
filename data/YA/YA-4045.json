@@ -5,14 +5,5 @@
   "episodes": [
     1
   ],
-  "files": [
-    {
-      "ep": 1,
-      "file": "4045-01.m3u8",
-      "path": "/4045/4045-01.m3u8",
-      "url": "https://m3u8-hosting-25f2a.web.app/4045/4045-01.m3u8"
-    }
-  ],
-  "source_version": "sites/m3u8-hosting-25f2a/versions/675e970cd5f4c3c0",
-  "updated_at": "2026-12-25T08:14:16.119Z"
+  "updated_at": "2026-12-25T08:29:54.860Z"
 }
