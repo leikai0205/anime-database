@@ -1,0 +1,18 @@
+{
+  "anime_id": "YA-1553",
+  "youranimes_id": "1553",
+  "episode_count": 1,
+  "episodes": [
+    1
+  ],
+  "files": [
+    {
+      "ep": 1,
+      "file": "1553-01.m3u8",
+      "path": "/1553/1553-01.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/1553/1553-01.m3u8"
+    }
+  ],
+  "source_version": "sites/m3u8-hosting-25f2a/versions/675e970cd5f4c3c0",
+  "updated_at": "2026-12-25T08:13:35.317Z"
+}
