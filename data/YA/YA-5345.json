@@ -1,0 +1,354 @@
+{
+  "anime_id": "YA-5345",
+  "youranimes_id": "5345",
+  "episode_count": 49,
+  "episodes": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49
+  ],
+  "files": [
+    {
+      "ep": 1,
+      "file": "5345-01.m3u8",
+      "path": "/5345/5345-01.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-01.m3u8"
+    },
+    {
+      "ep": 2,
+      "file": "5345-02.m3u8",
+      "path": "/5345/5345-02.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-02.m3u8"
+    },
+    {
+      "ep": 3,
+      "file": "5345-03.m3u8",
+      "path": "/5345/5345-03.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-03.m3u8"
+    },
+    {
+      "ep": 4,
+      "file": "5345-04.m3u8",
+      "path": "/5345/5345-04.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-04.m3u8"
+    },
+    {
+      "ep": 5,
+      "file": "5345-05.m3u8",
+      "path": "/5345/5345-05.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-05.m3u8"
+    },
+    {
+      "ep": 6,
+      "file": "5345-06.m3u8",
+      "path": "/5345/5345-06.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-06.m3u8"
+    },
+    {
+      "ep": 7,
+      "file": "5345-07.m3u8",
+      "path": "/5345/5345-07.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-07.m3u8"
+    },
+    {
+      "ep": 8,
+      "file": "5345-08.m3u8",
+      "path": "/5345/5345-08.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-08.m3u8"
+    },
+    {
+      "ep": 9,
+      "file": "5345-09.m3u8",
+      "path": "/5345/5345-09.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-09.m3u8"
+    },
+    {
+      "ep": 10,
+      "file": "5345-10.m3u8",
+      "path": "/5345/5345-10.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-10.m3u8"
+    },
+    {
+      "ep": 11,
+      "file": "5345-11.m3u8",
+      "path": "/5345/5345-11.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-11.m3u8"
+    },
+    {
+      "ep": 12,
+      "file": "5345-12.m3u8",
+      "path": "/5345/5345-12.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-12.m3u8"
+    },
+    {
+      "ep": 13,
+      "file": "5345-13.m3u8",
+      "path": "/5345/5345-13.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-13.m3u8"
+    },
+    {
+      "ep": 14,
+      "file": "5345-14.m3u8",
+      "path": "/5345/5345-14.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-14.m3u8"
+    },
+    {
+      "ep": 15,
+      "file": "5345-15.m3u8",
+      "path": "/5345/5345-15.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-15.m3u8"
+    },
+    {
+      "ep": 16,
+      "file": "5345-16.m3u8",
+      "path": "/5345/5345-16.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-16.m3u8"
+    },
+    {
+      "ep": 17,
+      "file": "5345-17.m3u8",
+      "path": "/5345/5345-17.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-17.m3u8"
+    },
+    {
+      "ep": 18,
+      "file": "5345-18.m3u8",
+      "path": "/5345/5345-18.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-18.m3u8"
+    },
+    {
+      "ep": 19,
+      "file": "5345-19.m3u8",
+      "path": "/5345/5345-19.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-19.m3u8"
+    },
+    {
+      "ep": 20,
+      "file": "5345-20.m3u8",
+      "path": "/5345/5345-20.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-20.m3u8"
+    },
+    {
+      "ep": 21,
+      "file": "5345-21.m3u8",
+      "path": "/5345/5345-21.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-21.m3u8"
+    },
+    {
+      "ep": 22,
+      "file": "5345-22.m3u8",
+      "path": "/5345/5345-22.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-22.m3u8"
+    },
+    {
+      "ep": 23,
+      "file": "5345-23.m3u8",
+      "path": "/5345/5345-23.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-23.m3u8"
+    },
+    {
+      "ep": 24,
+      "file": "5345-24.m3u8",
+      "path": "/5345/5345-24.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-24.m3u8"
+    },
+    {
+      "ep": 25,
+      "file": "5345-25.m3u8",
+      "path": "/5345/5345-25.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-25.m3u8"
+    },
+    {
+      "ep": 26,
+      "file": "5345-26.m3u8",
+      "path": "/5345/5345-26.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-26.m3u8"
+    },
+    {
+      "ep": 27,
+      "file": "5345-27.m3u8",
+      "path": "/5345/5345-27.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-27.m3u8"
+    },
+    {
+      "ep": 28,
+      "file": "5345-28.m3u8",
+      "path": "/5345/5345-28.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-28.m3u8"
+    },
+    {
+      "ep": 29,
+      "file": "5345-29.m3u8",
+      "path": "/5345/5345-29.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-29.m3u8"
+    },
+    {
+      "ep": 30,
+      "file": "5345-30.m3u8",
+      "path": "/5345/5345-30.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-30.m3u8"
+    },
+    {
+      "ep": 31,
+      "file": "5345-31.m3u8",
+      "path": "/5345/5345-31.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-31.m3u8"
+    },
+    {
+      "ep": 32,
+      "file": "5345-32.m3u8",
+      "path": "/5345/5345-32.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-32.m3u8"
+    },
+    {
+      "ep": 33,
+      "file": "5345-33.m3u8",
+      "path": "/5345/5345-33.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-33.m3u8"
+    },
+    {
+      "ep": 34,
+      "file": "5345-34.m3u8",
+      "path": "/5345/5345-34.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-34.m3u8"
+    },
+    {
+      "ep": 35,
+      "file": "5345-35.m3u8",
+      "path": "/5345/5345-35.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-35.m3u8"
+    },
+    {
+      "ep": 36,
+      "file": "5345-36.m3u8",
+      "path": "/5345/5345-36.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-36.m3u8"
+    },
+    {
+      "ep": 37,
+      "file": "5345-37.m3u8",
+      "path": "/5345/5345-37.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-37.m3u8"
+    },
+    {
+      "ep": 38,
+      "file": "5345-38.m3u8",
+      "path": "/5345/5345-38.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-38.m3u8"
+    },
+    {
+      "ep": 39,
+      "file": "5345-39.m3u8",
+      "path": "/5345/5345-39.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-39.m3u8"
+    },
+    {
+      "ep": 40,
+      "file": "5345-40.m3u8",
+      "path": "/5345/5345-40.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-40.m3u8"
+    },
+    {
+      "ep": 41,
+      "file": "5345-41.m3u8",
+      "path": "/5345/5345-41.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-41.m3u8"
+    },
+    {
+      "ep": 42,
+      "file": "5345-42.m3u8",
+      "path": "/5345/5345-42.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-42.m3u8"
+    },
+    {
+      "ep": 43,
+      "file": "5345-43.m3u8",
+      "path": "/5345/5345-43.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-43.m3u8"
+    },
+    {
+      "ep": 44,
+      "file": "5345-44.m3u8",
+      "path": "/5345/5345-44.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-44.m3u8"
+    },
+    {
+      "ep": 45,
+      "file": "5345-45.m3u8",
+      "path": "/5345/5345-45.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-45.m3u8"
+    },
+    {
+      "ep": 46,
+      "file": "5345-46.m3u8",
+      "path": "/5345/5345-46.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-46.m3u8"
+    },
+    {
+      "ep": 47,
+      "file": "5345-47.m3u8",
+      "path": "/5345/5345-47.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-47.m3u8"
+    },
+    {
+      "ep": 48,
+      "file": "5345-48.m3u8",
+      "path": "/5345/5345-48.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-48.m3u8"
+    },
+    {
+      "ep": 49,
+      "file": "5345-49.m3u8",
+      "path": "/5345/5345-49.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/5345/5345-49.m3u8"
+    }
+  ],
+  "source_version": "sites/m3u8-hosting-25f2a/versions/675e970cd5f4c3c0",
+  "updated_at": "2026-12-25T08:14:46.266Z"
+}
