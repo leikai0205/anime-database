@@ -808,7 +808,7 @@ async function loadDetail(){
     document.title=(textValue(anime['中文名稱'])||textValue(anime['日文名稱'])||'作品詳細頁')+'｜ANIME ARCHIVE';
     let episodeData=null;
     try{
-      const episodeResponse=await fetch(versionedUrl('data/YA/'+encodeURIComponent(id)+'.json'),{cache:'force-cache'});
+      const episodeResponse=await fetch(versionedUrl('data/YA/'+encodeURIComponent(id)+'.json'),{cache:'no-cache'});
       if(episodeResponse.ok){
         const parsed=await episodeResponse.json();
         if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed)&&Array.isArray(parsed.episodes))episodeData=parsed;
