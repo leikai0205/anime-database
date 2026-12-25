@@ -1,0 +1,74 @@
+{
+  "anime_id": "YA-6173",
+  "youranimes_id": "6173",
+  "episode_count": 9,
+  "episodes": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "files": [
+    {
+      "ep": 1,
+      "file": "6173-01.m3u8",
+      "path": "/6173/6173-01.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/6173/6173-01.m3u8"
+    },
+    {
+      "ep": 2,
+      "file": "6173-02.m3u8",
+      "path": "/6173/6173-02.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/6173/6173-02.m3u8"
+    },
+    {
+      "ep": 3,
+      "file": "6173-03.m3u8",
+      "path": "/6173/6173-03.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/6173/6173-03.m3u8"
+    },
+    {
+      "ep": 4,
+      "file": "6173-04.m3u8",
+      "path": "/6173/6173-04.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/6173/6173-04.m3u8"
+    },
+    {
+      "ep": 5,
+      "file": "6173-05.m3u8",
+      "path": "/6173/6173-05.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/6173/6173-05.m3u8"
+    },
+    {
+      "ep": 6,
+      "file": "6173-06.m3u8",
+      "path": "/6173/6173-06.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/6173/6173-06.m3u8"
+    },
+    {
+      "ep": 7,
+      "file": "6173-07.m3u8",
+      "path": "/6173/6173-07.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/6173/6173-07.m3u8"
+    },
+    {
+      "ep": 8,
+      "file": "6173-08.m3u8",
+      "path": "/6173/6173-08.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/6173/6173-08.m3u8"
+    },
+    {
+      "ep": 9,
+      "file": "6173-09.m3u8",
+      "path": "/6173/6173-09.m3u8",
+      "url": "https://m3u8-hosting-25f2a.web.app/6173/6173-09.m3u8"
+    }
+  ],
+  "source_version": "sites/m3u8-hosting-25f2a/versions/675e970cd5f4c3c0",
+  "updated_at": "2026-12-25T08:15:43.466Z"
+}
