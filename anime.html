@@ -188,13 +188,19 @@ let activeAnimeImage='';
 let activeEpisode=0,activeEpisodeCount=0;
 let activeEpisodeList=[];
 let activeEpisodeDigits=2;
+let activeEpisodeFiles={};
 let activeFirebaseId='';
 let consecutiveEpisodeFailures=0;
 const MAX_CONSECUTIVE_EPISODE_FAILURES=10;
 const VIDEO_POSITION_KEY='animeArchiveVideoPositions';
 const EPISODE_FILE_CHECKS=new Map();
 let revealEpisodeInRange=()=>{};
-function getEpisodeSource(episode){const id=activeFirebaseId||String(activeAnimeId).replace(/^YA-/i,'');return 'https://m3u8-hosting-25f2a.web.app/'+id+'/'+id+'-'+String(episode).padStart(activeEpisodeDigits,'0')+'.m3u8?v='+Date.now();}
+function getEpisodeSource(episode){
+  const id=activeFirebaseId||String(activeAnimeId).replace(/^YA-/i,'');
+  const exactFile=activeEpisodeFiles[String(episode)];
+  const filename=exactFile||id+'-'+String(episode).padStart(activeEpisodeDigits,'0')+'.m3u8';
+  return 'https://m3u8-hosting-25f2a.web.app/'+id+'/'+filename.split('/').map(encodeURIComponent).join('/')+'?v='+Date.now();
+}
 async function episodeFileExists(episode){return activeEpisodeList.includes(Number(episode));}
 function getAdjacentEpisode(episode,direction){const index=activeEpisodeList.indexOf(Number(episode));const nextIndex=index+direction;return index>=0&&nextIndex>=0&&nextIndex<activeEpisodeList.length?activeEpisodeList[nextIndex]:null;}
 function skipFailedEpisode(episode){if(activeEpisode!==episode)return;consecutiveEpisodeFailures++;const status=document.getElementById('episodePlayerStatus');if(consecutiveEpisodeFailures>=MAX_CONSECUTIVE_EPISODE_FAILURES){if(status)status.textContent='已連續 '+MAX_CONSECUTIVE_EPISODE_FAILURES+' 集找不到影片，已停止自動尋找。你可以手動選擇其他集數重新播放。';return;}const next=getAdjacentEpisode(episode,1);if(next!==null){if(status)status.textContent='第 '+episode+' 集無法載入（連續 '+consecutiveEpisodeFailures+'/'+MAX_CONSECUTIVE_EPISODE_FAILURES+' 集），正在嘗試第 '+next+' 集…';openEpisodePlayer(next,true);}else{if(status)status.textContent='後續沒有更多已上傳的集數。';}}
@@ -600,6 +606,21 @@ function renderDetail(anime, relations, allAnime, episodeData){
   activeEpisodeCount=activeEpisodeList.length;
   const declaredDigits=Number(episodeData&&episodeData.episode_digits);
   activeEpisodeDigits=declaredDigits>=1&&declaredDigits<=6?declaredDigits:(activeEpisodeList.length?String(Math.max(...activeEpisodeList)).length<=2?2:String(Math.max(...activeEpisodeList)).length<=3?3:4:2);
+  // 優先使用每集實際檔名，避免同一部作品跨位數後舊集數連結失效。
+  activeEpisodeFiles={};
+  const episodeFiles=episodeData&&episodeData.episode_files;
+  if(Array.isArray(episodeFiles)){
+    episodeFiles.forEach(item=>{
+      const ep=Number(item&&item.ep);
+      const file=textValue(item&&(item.file||item.filename));
+      if(Number.isInteger(ep)&&ep>0&&file)activeEpisodeFiles[String(ep)]=file;
+    });
+  }else if(episodeFiles&&typeof episodeFiles==='object'){
+    Object.entries(episodeFiles).forEach(([ep,value])=>{
+      const file=textValue(typeof value==='string'?value:(value&&(value.file||value.filename)));
+      if(Number.isInteger(Number(ep))&&Number(ep)>0&&file)activeEpisodeFiles[String(Number(ep))]=file;
+    });
+  }
   const title=textValue(anime['中文名稱'])||textValue(anime['日文名稱'])||'未命名作品';
   activeAnimeTitle=title;
   const japanese=textValue(anime['日文名稱']);
