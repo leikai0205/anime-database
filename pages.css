@@ -587,3 +587,7 @@ header > form.detail-nav-search input.search{
     max-height:30px !important;
   }
 }
+
+
+/* 首頁與其他頁面一致：移除 body 預設 8px 外距，避免導覽列整體偏移 */
+body.home-page{margin:0 !important;}
