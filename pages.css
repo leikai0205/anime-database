@@ -73,7 +73,7 @@ header nav{grid-column:1/-1;grid-row:2;justify-self:center;width:100%;gap:clamp(
 header{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;gap:10px;padding:13px 5%}
 header .logo{grid-column:1;grid-row:1;font-size:18px}
 header>input.search,header>form.detail-nav-search{grid-column:2;grid-row:1;width:150px}
-header nav{grid-column:1/-1;grid-row:2;justify-self:stretch;width:100%;min-width:0;gap:clamp(3px,1.4vw,9px);padding:4px 0 8px;overflow:hidden;font-size:clamp(9px,3.2vw,14px)!important;line-height:1.35}
+header nav{grid-column:1/-1;grid-row:2;justify-self:stretch;box-sizing:border-box;width:100%;min-width:0;display:flex;justify-content:space-between;gap:0;padding:4px 0 8px;overflow:hidden;font-size:clamp(9px,3.2vw,14px)!important;line-height:1.35}
 header nav a{flex:0 1 auto;min-width:0;white-space:nowrap;font-size:inherit!important;letter-spacing:0!important;line-height:inherit}
 }
 @media(orientation:landscape) and (max-height:500px) and (max-width:1100px){
