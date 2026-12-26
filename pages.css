@@ -1,40 +1,54 @@
-:root{--bg:#080b16;--panel:#101629;--panel2:#151d34;--line:rgba(142,160,255,.15);--text:#edf0ff;--muted:#8993b2;--purple:#a78bfa;--blue:#60a5fa;--pink:#f472b6}*{box-sizing:border-box}html{overflow-y:scroll}body:not(.home-page){margin:0;background:radial-gradient(ellipse at 50% -20%,#20234b 0%,var(--bg) 55%);color:var(--text);font-family:'Noto Sans TC',sans-serif}a{color:inherit;text-decoration:none}header{min-height:72px;border-bottom:1px solid var(--line);background:rgba(8,11,22,.88);backdrop-filter:blur(18px);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:20px;padding:0 5%;position:sticky;top:0;z-index:10}.logo{justify-self:start;font-size:23px;font-weight:800;letter-spacing:2px;background:linear-gradient(90deg,#c4b5fd,#60a5fa,#f9a8d4);-webkit-background-clip:text;color:transparent;white-space:nowrap}nav{display:flex;justify-self:center;gap:32px;color:#aab3d0;font-size:20px;line-height:1.4}.search{justify-self:end;background:#151c31;border:1px solid var(--line);border-radius:30px;padding:10px 15px;color:white;width:190px;outline:none;font:inherit;font-size:13px}.search:focus{border-color:var(--purple)}header input.search{justify-self:end;width:190px;min-width:0;height:38px;padding:10px 15px!important;border:1px solid var(--line)!important;border-radius:30px!important;background:#151c31!important;color:#fff!important;outline:none;box-shadow:none!important;font:inherit;font-size:13px;appearance:none;-webkit-appearance:none}header input.search::placeholder{color:#8993b2;opacity:1}header input.search:focus{border-color:var(--purple)!important}nav a:hover,nav a.active{color:#fff}.wrap{max-width:1400px;margin:auto;padding:42px 5% 75px}.eyebrow{font-size:11px;letter-spacing:3px;color:#c4b5fd;font-weight:700}.page-title{font-size:clamp(28px,4vw,42px);margin:10px 0}.lead{color:var(--muted);font-size:14px;line-height:1.8}.panel{background:rgba(16,22,41,.8);border:1px solid var(--line);border-radius:16px;padding:22px}body:not(.home-page) .section-title{font-size:19px;font-weight:700;margin:0 0 16px}.muted{color:var(--muted)}.toolbar{display:flex;gap:12px;flex-wrap:wrap;margin:25px 0}.field,.select{background:#151c31;border:1px solid var(--line);border-radius:10px;padding:12px 14px;color:var(--text);outline:none;font:inherit}.field{flex:1;min-width:210px}.select:focus,.field:focus{border-color:var(--purple)}.chips{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0 22px}.chip{border:1px solid var(--line);background:#11182b;color:#b9c2df;padding:8px 14px;border-radius:30px;font-size:12px;cursor:pointer}.chip.active,.chip:hover{border-color:var(--purple);background:#282448;color:white}body:not(.home-page) .empty{border:1px dashed rgba(142,160,255,.23);background:rgba(16,22,41,.55);border-radius:14px;padding:32px;text-align:center;color:#8993b2;font-size:13px;line-height:1.8}.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}.tile{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px;text-align:center;transition:.2s}.tile:hover{border-color:var(--purple);background:var(--panel2);box-shadow:0 0 22px #a78bfa18}.tile strong{display:block;font-size:18px}.tile span{font-size:11px;color:var(--muted)}body:not(.home-page) .season-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.season{padding:18px;border:1px solid var(--line);border-radius:13px;background:var(--panel);cursor:pointer}.season:hover,.season.active{border-color:var(--purple);background:var(--panel2)}.season b{display:block;margin-bottom:5px}.detail-layout{display:grid;grid-template-columns:240px 1fr;gap:28px;margin-top:28px}.poster{aspect-ratio:3/4;border-radius:15px;background:linear-gradient(145deg,#25264b,#12192d,#322044);border:1px solid var(--line);display:grid;place-items:center;font-size:55px;color:#c4b5fd}.info-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}.info{background:#11182b;border:1px solid var(--line);border-radius:10px;padding:13px}.info small{display:block;color:var(--muted);margin-bottom:5px}footer{border-top:1px solid var(--line);text-align:center;color:#697493;font-size:11px;padding:25px}@media(max-width:850px){nav{gap:20px;font-size:20px}.grid{grid-template-columns:repeat(3,1fr)}body:not(.home-page) .season-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:600px){header{grid-template-columns:1fr auto;grid-template-rows:auto auto;gap:10px;padding:13px 5%}.logo{font-size:18px}header .search{grid-column:2;grid-row:1;width:150px}nav{grid-column:1 / -1;grid-row:2;justify-self:center;width:100%;overflow-x:auto;white-space:nowrap;padding:4px 0 8px;gap:24px;font-size:15px!important}.wrap{padding:28px 5% 55px}.grid{grid-template-columns:repeat(2,1fr)}.detail-layout{grid-template-columns:1fr}.poster{max-width:210px}.info-list{grid-template-columns:1fr 1fr}.page-title{font-size:29px}}
-@media(orientation:landscape) and (max-height:500px){body.home-page header{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;gap:8px;padding:10px 4%}body.home-page header .logo{grid-column:1;grid-row:1;font-size:18px}body.home-page header input.search{grid-column:2;grid-row:1;width:150px}body.home-page header nav{grid-column:1/-1;grid-row:2;justify-self:stretch;width:100%;justify-content:center;flex-wrap:wrap;white-space:normal;gap:8px 22px;padding:3px 0 5px;font-size:14px}}
+:root{--bg:#080b16;--panel:#101629;--panel2:#151d34;--line:rgba(142,160,255,.15);--text:#edf0ff;--muted:#8993b2;--purple:#a78bfa;--blue:#60a5fa;--pink:#f472b6}
+*{box-sizing:border-box}
+html{overflow-y:scroll}
+body:not(.home-page){margin:0;background:radial-gradient(ellipse at 50% -20%,#20234b 0%,var(--bg) 55%);color:var(--text);font-family:'Noto Sans TC',sans-serif}
+a{color:inherit;text-decoration:none}
+.search{justify-self:end;background:#151c31;border:1px solid var(--line);border-radius:30px;padding:10px 15px;color:white;width:190px;outline:none;font:inherit;font-size:13px}
+.search:focus{border-color:var(--purple)}
+.wrap{max-width:1400px;margin:auto;padding:42px 5% 75px}
+.eyebrow{font-size:11px;letter-spacing:3px;color:#c4b5fd;font-weight:700}
+.page-title{font-size:clamp(28px,4vw,42px);margin:10px 0}
+.lead{color:var(--muted);font-size:14px;line-height:1.8}
+.panel{background:rgba(16,22,41,.8);border:1px solid var(--line);border-radius:16px;padding:22px}
+body:not(.home-page) .section-title{font-size:19px;font-weight:700;margin:0 0 16px}
+.muted{color:var(--muted)}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;margin:25px 0}
+.field,.select{background:#151c31;border:1px solid var(--line);border-radius:10px;padding:12px 14px;color:var(--text);outline:none;font:inherit}
+.field{flex:1;min-width:210px}
+.select:focus,.field:focus{border-color:var(--purple)}
+.chips{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0 22px}
+.chip{border:1px solid var(--line);background:#11182b;color:#b9c2df;padding:8px 14px;border-radius:30px;font-size:12px;cursor:pointer}
+.chip.active,.chip:hover{border-color:var(--purple);background:#282448;color:white}
+body:not(.home-page) .empty{border:1px dashed rgba(142,160,255,.23);background:rgba(16,22,41,.55);border-radius:14px;padding:32px;text-align:center;color:#8993b2;font-size:13px;line-height:1.8}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px;text-align:center;transition:.2s}
+.tile:hover{border-color:var(--purple);background:var(--panel2);box-shadow:0 0 22px #a78bfa18}
+.tile strong{display:block;font-size:18px}
+.tile span{font-size:11px;color:var(--muted)}
+body:not(.home-page) .season-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.season{padding:18px;border:1px solid var(--line);border-radius:13px;background:var(--panel);cursor:pointer}
+.season:hover,.season.active{border-color:var(--purple);background:var(--panel2)}
+.season b{display:block;margin-bottom:5px}
+.detail-layout{display:grid;grid-template-columns:240px 1fr;gap:28px;margin-top:28px}
+.poster{aspect-ratio:3/4;border-radius:15px;background:linear-gradient(145deg,#25264b,#12192d,#322044);border:1px solid var(--line);display:grid;place-items:center;font-size:55px;color:#c4b5fd}
+.info-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}
+.info{background:#11182b;border:1px solid var(--line);border-radius:10px;padding:13px}
+.info small{display:block;color:var(--muted);margin-bottom:5px}
+footer{border-top:1px solid var(--line);text-align:center;color:#697493;font-size:11px;padding:25px}
+@media(max-width:850px){
+.grid{grid-template-columns:repeat(3,1fr)}
+body:not(.home-page) .season-grid{grid-template-columns:repeat(2,1fr)}
 
-
-@media(orientation:landscape) and (max-height:500px){
-  body:not(.home-page) header{
-    grid-template-columns:minmax(0,1fr) auto;
-    grid-template-rows:auto auto;
-    gap:8px;
-    padding:10px 4%;
-  }
-  body:not(.home-page) header .logo{
-    grid-column:1;
-    grid-row:1;
-    font-size:18px;
-  }
-  body:not(.home-page) header input.search{
-    grid-column:2;
-    grid-row:1;
-    width:150px;
-  }
-  body:not(.home-page) header nav{
-    grid-column:1/-1;
-    grid-row:2;
-    justify-self:stretch;
-    width:100%;
-    display:flex;
-    justify-content:center;
-    flex-wrap:nowrap;
-    overflow-x:auto;
-    white-space:nowrap;
-    gap:8px 18px;
-    padding:3px 0 5px;
-    font-size:14px;
-  }
 }
+@media(max-width:600px){
+.wrap{padding:28px 5% 55px}
+.grid{grid-template-columns:repeat(2,1fr)}
+.detail-layout{grid-template-columns:1fr}
+.poster{max-width:210px}
+.info-list{grid-template-columns:1fr 1fr}
+.page-title{font-size:29px}
 
+}
 /* 所有分頁在桌面視窗縮窄時，導覽列統一改成上下兩層；手機版維持原樣 */
 @media (min-width:601px) and (max-width:1100px){
   header{
@@ -64,8 +78,6 @@
     font-size:16px;
   }
 }
-
-
 /* 手機橫式：Logo、導覽列、搜尋框維持同一列 */
 @media (orientation:landscape) and (max-height:500px) and (min-width:601px) and (max-width:1100px){
   body:not(.home-page) header{
@@ -108,8 +120,6 @@
     font-size:11px;
   }
 }
-
-
 /* 作品頁手機橫式：強制 Logo、導覽、搜尋表單同一行 */
 @media (orientation:landscape) and (max-height:500px) and (min-width:601px) and (max-width:1100px){
   body:not(.home-page) header{
@@ -157,7 +167,6 @@
     font-size:10px !important;
   }
 }
-
 /* 全站手機橫式：首頁、各列表頁與作品詳細頁，導覽列統一單行 */
 @media (orientation:landscape) and (max-height:500px) and (max-width:1100px){
   header{
@@ -224,8 +233,6 @@
     font-size:10px !important;
   }
 }
-
-
 /* 最終覆蓋：所有手機橫式分頁導覽文字統一 15px */
 @media (orientation:landscape) and (max-height:500px) and (max-width:1100px){
   body:not(.home-page) header nav{
@@ -240,74 +247,6 @@
     font-size:15px !important;
   }
 }
-
-
-/* =========================================================
-   ANIME ARCHIVE｜全站共用導覽列
-   所有頁面使用相同尺寸、間距與斷點；只保留各頁 active 狀態
-   ========================================================= */
-header{
-  min-height:72px !important;
-  display:grid !important;
-  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) !important;
-  grid-template-rows:1fr !important;
-  align-items:center !important;
-  gap:20px !important;
-  padding:0 5% !important;
-  position:sticky !important;
-  top:0 !important;
-  z-index:10 !important;
-}
-header .logo{
-  grid-column:1 !important;
-  grid-row:1 !important;
-  justify-self:start !important;
-  flex:0 0 auto !important;
-  white-space:nowrap !important;
-  font-size:23px !important;
-}
-header nav{
-  grid-column:2 !important;
-  grid-row:1 !important;
-  display:flex !important;
-  justify-self:center !important;
-  align-items:center !important;
-  justify-content:center !important;
-  flex-wrap:nowrap !important;
-  gap:32px !important;
-  width:auto !important;
-  min-width:0 !important;
-  margin:0 !important;
-  padding:0 !important;
-  overflow:visible !important;
-  white-space:nowrap !important;
-  font-size:20px !important;
-  line-height:1.4 !important;
-}
-header nav a{
-  flex:0 0 auto !important;
-  white-space:nowrap !important;
-}
-header > input.search,
-header form.detail-nav-search{
-  grid-column:3 !important;
-  grid-row:1 !important;
-  justify-self:end !important;
-  width:190px !important;
-  min-width:0 !important;
-  margin:0 !important;
-}
-header form.detail-nav-search{display:block !important}
-header input.search,
-header form.detail-nav-search input.search{
-  display:block !important;
-  width:100% !important;
-  min-width:0 !important;
-  height:38px !important;
-  padding:10px 15px !important;
-  font-size:13px !important;
-}
-
 /* 平板直式：Logo/搜尋列在上，導覽列統一在下 */
 @media (min-width:601px) and (max-width:1100px){
   header{
@@ -332,7 +271,6 @@ header form.detail-nav-search input.search{
     font-size:16px !important;
   }
 }
-
 /* 手機直式：所有頁面使用相同兩層排列 */
 @media (max-width:600px){
   header{
@@ -363,7 +301,6 @@ header form.detail-nav-search input.search{
     font-size:15px !important;
   }
 }
-
 /* 手機橫式：所有頁面共用單行導覽列 */
 @media (orientation:landscape) and (max-height:500px) and (max-width:1100px){
   header{
@@ -414,70 +351,6 @@ header form.detail-nav-search input.search{
     font-size:10px !important;
   }
 }
-
-
-/* 全站搜尋框尺寸統一：首頁、列表頁、作品詳細頁 */
-header > input.search,
-header > form.detail-nav-search,
-header > form.detail-nav-search input.search{
-  box-sizing:border-box !important;
-}
-header > input.search{
-  flex:0 0 190px !important;
-  width:190px !important;
-  height:38px !important;
-  min-height:38px !important;
-  padding:0 15px !important;
-  border:1px solid var(--line) !important;
-  border-radius:30px !important;
-  font-family:'Noto Sans TC',sans-serif !important;
-  font-size:13px !important;
-  line-height:normal !important;
-}
-header > form.detail-nav-search{
-  flex:0 0 190px !important;
-  width:190px !important;
-  height:38px !important;
-  min-height:38px !important;
-  padding:0 !important;
-  border:0 !important;
-}
-header > form.detail-nav-search input.search{
-  width:100% !important;
-  height:38px !important;
-  min-height:38px !important;
-  padding:0 15px !important;
-  border:1px solid var(--line) !important;
-  border-radius:30px !important;
-  font-family:'Noto Sans TC',sans-serif !important;
-  font-size:13px !important;
-  line-height:normal !important;
-}
-@media (max-width:600px){
-  header > input.search,
-  header > form.detail-nav-search{
-    flex-basis:150px !important;
-    width:150px !important;
-  }
-}
-@media (orientation:landscape) and (max-height:500px) and (max-width:1100px){
-  header > input.search,
-  header > form.detail-nav-search{
-    flex:0 1 clamp(76px,14vw,120px) !important;
-    width:clamp(76px,14vw,120px) !important;
-    height:30px !important;
-    min-height:30px !important;
-  }
-  header > input.search,
-  header > form.detail-nav-search input.search{
-    height:30px !important;
-    min-height:30px !important;
-    padding:5px 8px !important;
-    font-size:10px !important;
-  }
-}
-
-
 /* 2026-12-26：手機橫式導覽列高度與字級完全固定，避免首頁切換分頁時跳動 */
 @media (orientation:landscape) and (max-height:500px) and (max-width:1100px){
   header{
@@ -535,8 +408,6 @@ header > form.detail-nav-search input.search{
     padding:5px 8px !important;
   }
 }
-
-
 /* 手機橫式最終校正：固定導覽列外框與所有子項目的垂直定位 */
 @media (orientation:landscape) and (max-height:500px) and (max-width:1100px){
   header{
@@ -587,7 +458,86 @@ header > form.detail-nav-search input.search{
     max-height:30px !important;
   }
 }
-
-
 /* 首頁與其他頁面一致：移除 body 預設 8px 外距，避免導覽列整體偏移 */
 body.home-page{margin:0 !important;}
+
+
+/* ANIME ARCHIVE｜唯一共用導覽列樣式：所有頁面共用，不保留頁面專屬覆蓋 */
+header{
+  box-sizing:border-box;
+  min-height:72px;
+  border-bottom:1px solid var(--line);
+  background:rgba(8,11,22,.88);
+  backdrop-filter:blur(18px);
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  grid-template-rows:1fr;
+  align-items:center;
+  gap:20px;
+  padding:0 5%;
+  position:sticky;
+  top:0;
+  z-index:10;
+}
+header .logo{
+  grid-column:1;grid-row:1;justify-self:start;
+  font-size:23px;font-weight:800;letter-spacing:2px;
+  background:linear-gradient(90deg,#c4b5fd,#60a5fa,#f9a8d4);
+  -webkit-background-clip:text;color:transparent;white-space:nowrap;
+}
+header nav{
+  grid-column:2;grid-row:1;display:flex;justify-self:center;
+  align-items:center;justify-content:center;flex-wrap:nowrap;
+  gap:32px;color:#aab3d0;font-size:20px;line-height:1.4;
+  width:auto;min-width:0;margin:0;padding:0;white-space:nowrap;
+}
+header nav a{flex:0 0 auto;white-space:nowrap}
+header nav a:hover,header nav a.active{color:#fff}
+header > input.search,header > form.detail-nav-search{
+  grid-column:3;grid-row:1;justify-self:end;
+  box-sizing:border-box;width:190px;min-width:0;margin:0;
+}
+header > form.detail-nav-search{display:block}
+header input.search,header form.detail-nav-search input.search{
+  display:block;box-sizing:border-box;width:100%;height:38px;min-height:38px;
+  padding:0 15px;border:1px solid var(--line);border-radius:30px;
+  background:#151c31;color:#fff;font-family:'Noto Sans TC',sans-serif;
+  font-size:13px;line-height:normal;outline:none;box-shadow:none;
+}
+header input.search::placeholder{color:#8993b2;opacity:1}
+header input.search:focus{border-color:var(--purple)}
+@media (min-width:601px) and (max-width:1100px){
+  header{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;gap:10px 16px;padding:12px 5%}
+  header .logo{grid-column:1;grid-row:1}
+  header > input.search,header > form.detail-nav-search{grid-column:2;grid-row:1;width:190px}
+  header nav{grid-column:1/-1;grid-row:2;justify-self:center;width:100%;gap:clamp(12px,2vw,24px);font-size:16px}
+}
+@media (max-width:600px){
+  header{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;gap:10px;padding:13px 5%}
+  header .logo{grid-column:1;grid-row:1;font-size:18px}
+  header > input.search,header > form.detail-nav-search{grid-column:2;grid-row:1;width:150px}
+  header nav{grid-column:1/-1;grid-row:2;justify-self:center;width:100%;gap:24px;padding:4px 0 8px;overflow-x:auto;font-size:15px}
+}
+@media (orientation:landscape) and (max-height:500px) and (max-width:1100px){
+  header{
+    display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;
+    justify-content:space-between;gap:clamp(4px,1vw,9px);
+    box-sizing:border-box;height:48px;min-height:48px;max-height:48px;
+    padding:0 2%;line-height:1;
+  }
+  header .logo{flex:0 0 auto;width:auto;font-size:14px;letter-spacing:0;line-height:18px}
+  header nav{
+    flex:1 1 auto;min-width:0;width:auto;display:flex;flex-wrap:nowrap;
+    align-items:center;justify-content:center;gap:clamp(8px,1.5vw,16px);
+    padding:0;margin:0;overflow:visible;white-space:nowrap;
+    font-size:14px;line-height:18px;
+  }
+  header nav a{flex:0 0 auto;white-space:nowrap;font-size:14px;line-height:18px;padding:0;margin:0}
+  header > input.search,header > form.detail-nav-search{
+    flex:0 1 clamp(76px,14vw,120px);width:clamp(76px,14vw,120px);
+    height:30px;min-height:30px;max-height:30px;margin:0;
+  }
+  header input.search,header form.detail-nav-search input.search{
+    width:100%;height:30px;min-height:30px;padding:5px 8px;font-size:10px;
+  }
+}
