@@ -224,3 +224,19 @@
     font-size:10px !important;
   }
 }
+
+
+/* 最終覆蓋：所有手機橫式分頁導覽文字統一 15px */
+@media (orientation:landscape) and (max-height:500px) and (max-width:1100px){
+  body:not(.home-page) header nav{
+    font-size:15px !important;
+    gap:clamp(8px,1.5vw,16px) !important;
+  }
+  body:not(.home-page) header nav a{
+    font-size:15px !important;
+  }
+  body.home-page header nav,
+  body.home-page header nav a{
+    font-size:15px !important;
+  }
+}
