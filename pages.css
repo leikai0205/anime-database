@@ -240,3 +240,177 @@
     font-size:15px !important;
   }
 }
+
+
+/* =========================================================
+   ANIME ARCHIVE｜全站共用導覽列
+   所有頁面使用相同尺寸、間距與斷點；只保留各頁 active 狀態
+   ========================================================= */
+header{
+  min-height:72px !important;
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) !important;
+  grid-template-rows:1fr !important;
+  align-items:center !important;
+  gap:20px !important;
+  padding:0 5% !important;
+  position:sticky !important;
+  top:0 !important;
+  z-index:10 !important;
+}
+header .logo{
+  grid-column:1 !important;
+  grid-row:1 !important;
+  justify-self:start !important;
+  flex:0 0 auto !important;
+  white-space:nowrap !important;
+  font-size:23px !important;
+}
+header nav{
+  grid-column:2 !important;
+  grid-row:1 !important;
+  display:flex !important;
+  justify-self:center !important;
+  align-items:center !important;
+  justify-content:center !important;
+  flex-wrap:nowrap !important;
+  gap:32px !important;
+  width:auto !important;
+  min-width:0 !important;
+  margin:0 !important;
+  padding:0 !important;
+  overflow:visible !important;
+  white-space:nowrap !important;
+  font-size:20px !important;
+  line-height:1.4 !important;
+}
+header nav a{
+  flex:0 0 auto !important;
+  white-space:nowrap !important;
+}
+header > input.search,
+header form.detail-nav-search{
+  grid-column:3 !important;
+  grid-row:1 !important;
+  justify-self:end !important;
+  width:190px !important;
+  min-width:0 !important;
+  margin:0 !important;
+}
+header form.detail-nav-search{display:block !important}
+header input.search,
+header form.detail-nav-search input.search{
+  display:block !important;
+  width:100% !important;
+  min-width:0 !important;
+  height:38px !important;
+  padding:10px 15px !important;
+  font-size:13px !important;
+}
+
+/* 平板直式：Logo/搜尋列在上，導覽列統一在下 */
+@media (min-width:601px) and (max-width:1100px){
+  header{
+    grid-template-columns:minmax(0,1fr) auto !important;
+    grid-template-rows:auto auto !important;
+    gap:10px 16px !important;
+    padding:12px 5% !important;
+  }
+  header .logo{grid-column:1 !important;grid-row:1 !important}
+  header > input.search,
+  header form.detail-nav-search{
+    grid-column:2 !important;
+    grid-row:1 !important;
+    width:190px !important;
+  }
+  header nav{
+    grid-column:1/-1 !important;
+    grid-row:2 !important;
+    justify-self:center !important;
+    width:100% !important;
+    gap:clamp(12px,2vw,24px) !important;
+    font-size:16px !important;
+  }
+}
+
+/* 手機直式：所有頁面使用相同兩層排列 */
+@media (max-width:600px){
+  header{
+    grid-template-columns:minmax(0,1fr) auto !important;
+    grid-template-rows:auto auto !important;
+    gap:10px !important;
+    padding:13px 5% !important;
+  }
+  header .logo{
+    grid-column:1 !important;
+    grid-row:1 !important;
+    font-size:18px !important;
+  }
+  header > input.search,
+  header form.detail-nav-search{
+    grid-column:2 !important;
+    grid-row:1 !important;
+    width:150px !important;
+  }
+  header nav{
+    grid-column:1/-1 !important;
+    grid-row:2 !important;
+    justify-self:center !important;
+    width:100% !important;
+    gap:24px !important;
+    padding:4px 0 8px !important;
+    overflow-x:auto !important;
+    font-size:15px !important;
+  }
+}
+
+/* 手機橫式：所有頁面共用單行導覽列 */
+@media (orientation:landscape) and (max-height:500px) and (max-width:1100px){
+  header{
+    display:flex !important;
+    flex-direction:row !important;
+    flex-wrap:nowrap !important;
+    align-items:center !important;
+    justify-content:space-between !important;
+    gap:clamp(4px,1vw,9px) !important;
+    min-height:48px !important;
+    padding:5px 2% !important;
+  }
+  header .logo{
+    flex:0 0 auto !important;
+    width:auto !important;
+    font-size:clamp(10px,2vw,15px) !important;
+    letter-spacing:0 !important;
+  }
+  header nav{
+    flex:1 1 auto !important;
+    min-width:0 !important;
+    width:auto !important;
+    display:flex !important;
+    flex-wrap:nowrap !important;
+    align-items:center !important;
+    justify-content:center !important;
+    gap:clamp(8px,1.5vw,16px) !important;
+    padding:0 !important;
+    margin:0 !important;
+    overflow:visible !important;
+    white-space:nowrap !important;
+    font-size:15px !important;
+    line-height:1.2 !important;
+  }
+  header nav a{flex:0 0 auto !important;white-space:nowrap !important;font-size:15px !important}
+  header > input.search,
+  header form.detail-nav-search{
+    flex:0 1 clamp(76px,14vw,120px) !important;
+    width:clamp(76px,14vw,120px) !important;
+    min-width:0 !important;
+    margin:0 !important;
+  }
+  header input.search,
+  header form.detail-nav-search input.search{
+    width:100% !important;
+    height:30px !important;
+    padding:5px 8px !important;
+    font-size:10px !important;
+  }
+}
