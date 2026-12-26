@@ -535,3 +535,55 @@ header > form.detail-nav-search input.search{
     padding:5px 8px !important;
   }
 }
+
+
+/* 手機橫式最終校正：固定導覽列外框與所有子項目的垂直定位 */
+@media (orientation:landscape) and (max-height:500px) and (max-width:1100px){
+  header{
+    display:flex !important;
+    height:48px !important;
+    min-height:48px !important;
+    max-height:48px !important;
+    padding:0 2% !important;
+    align-items:center !important;
+    align-content:center !important;
+    justify-content:space-between !important;
+    box-sizing:border-box !important;
+    line-height:1 !important;
+    transform:none !important;
+  }
+  header > .logo,
+  header > nav,
+  header > input.search,
+  header > form.detail-nav-search{
+    align-self:center !important;
+    position:static !important;
+    top:auto !important;
+    bottom:auto !important;
+    margin-top:0 !important;
+    margin-bottom:0 !important;
+    transform:none !important;
+  }
+  header > .logo{
+    display:block !important;
+    line-height:18px !important;
+  }
+  header > nav{
+    display:flex !important;
+    align-items:center !important;
+    padding:0 !important;
+    line-height:18px !important;
+  }
+  header > nav a{
+    display:block !important;
+    line-height:18px !important;
+    padding:0 !important;
+    margin:0 !important;
+  }
+  header > input.search,
+  header > form.detail-nav-search{
+    height:30px !important;
+    min-height:30px !important;
+    max-height:30px !important;
+  }
+}
