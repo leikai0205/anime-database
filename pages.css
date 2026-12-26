@@ -108,3 +108,52 @@
     font-size:11px;
   }
 }
+
+
+/* 作品頁手機橫式：強制 Logo、導覽、搜尋表單同一行 */
+@media (orientation:landscape) and (max-height:500px) and (min-width:601px) and (max-width:1100px){
+  body:not(.home-page) header{
+    display:flex !important;
+    flex-direction:row !important;
+    flex-wrap:nowrap !important;
+    align-items:center !important;
+    justify-content:space-between !important;
+    gap:8px !important;
+    min-height:54px !important;
+    padding:6px 2% !important;
+  }
+  body:not(.home-page) header .logo{
+    flex:0 0 auto !important;
+    width:auto !important;
+    font-size:14px !important;
+    letter-spacing:0 !important;
+  }
+  body:not(.home-page) header nav{
+    flex:1 1 auto !important;
+    min-width:0 !important;
+    width:auto !important;
+    display:flex !important;
+    flex-wrap:nowrap !important;
+    justify-content:center !important;
+    gap:clamp(5px,1vw,10px) !important;
+    padding:0 !important;
+    overflow:visible !important;
+    font-size:clamp(10px,1.45vw,13px) !important;
+  }
+  body:not(.home-page) header nav a{
+    flex:0 0 auto !important;
+    white-space:nowrap !important;
+  }
+  body:not(.home-page) header form.detail-nav-search{
+    flex:0 0 clamp(100px,15vw,130px) !important;
+    width:auto !important;
+    min-width:0 !important;
+    margin:0 !important;
+  }
+  body:not(.home-page) header form.detail-nav-search input.search{
+    width:100% !important;
+    height:32px !important;
+    padding:6px 9px !important;
+    font-size:10px !important;
+  }
+}
