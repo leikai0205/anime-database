@@ -187,12 +187,12 @@
     align-items:center !important;
     justify-content:center !important;
     justify-self:auto !important;
-    gap:clamp(6px,1.25vw,13px) !important;
+    gap:clamp(8px,1.5vw,16px) !important;
     padding:0 !important;
     margin:0 !important;
     overflow:visible !important;
     white-space:nowrap !important;
-    font-size:clamp(10px,1.7vw,14px) !important;
+    font-size:15px !important;
     line-height:1.2 !important;
   }
   header nav a{
