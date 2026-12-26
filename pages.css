@@ -476,3 +476,62 @@ header > form.detail-nav-search input.search{
     font-size:10px !important;
   }
 }
+
+
+/* 2026-12-26：手機橫式導覽列高度與字級完全固定，避免首頁切換分頁時跳動 */
+@media (orientation:landscape) and (max-height:500px) and (max-width:1100px){
+  header{
+    box-sizing:border-box !important;
+    height:48px !important;
+    min-height:48px !important;
+    max-height:48px !important;
+    padding:5px 2% !important;
+    align-items:center !important;
+    gap:clamp(4px,1vw,9px) !important;
+    font-family:'Noto Sans TC',sans-serif !important;
+    font-size:14px !important;
+    line-height:1.2 !important;
+  }
+  header .logo{
+    font-family:'Noto Sans TC',sans-serif !important;
+    font-size:14px !important;
+    line-height:1.2 !important;
+    letter-spacing:0 !important;
+  }
+  header nav,
+  header nav a{
+    font-family:'Noto Sans TC',sans-serif !important;
+    font-size:14px !important;
+    line-height:1.2 !important;
+  }
+  header nav{
+    gap:clamp(8px,1.5vw,16px) !important;
+    align-items:center !important;
+  }
+  header > input.search,
+  header > form.detail-nav-search{
+    box-sizing:border-box !important;
+    height:30px !important;
+    min-height:30px !important;
+    max-height:30px !important;
+    margin:0 !important;
+  }
+  header > input.search,
+  header > form.detail-nav-search input.search{
+    font-family:'Noto Sans TC',sans-serif !important;
+    font-size:10px !important;
+    line-height:normal !important;
+  }
+  header > form.detail-nav-search{
+    display:flex !important;
+    align-items:center !important;
+    flex:0 1 clamp(76px,14vw,120px) !important;
+    width:clamp(76px,14vw,120px) !important;
+  }
+  header > form.detail-nav-search input.search{
+    width:100% !important;
+    height:30px !important;
+    min-height:30px !important;
+    padding:5px 8px !important;
+  }
+}
