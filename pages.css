@@ -414,3 +414,65 @@ header form.detail-nav-search input.search{
     font-size:10px !important;
   }
 }
+
+
+/* 全站搜尋框尺寸統一：首頁、列表頁、作品詳細頁 */
+header > input.search,
+header > form.detail-nav-search,
+header > form.detail-nav-search input.search{
+  box-sizing:border-box !important;
+}
+header > input.search{
+  flex:0 0 190px !important;
+  width:190px !important;
+  height:38px !important;
+  min-height:38px !important;
+  padding:0 15px !important;
+  border:1px solid var(--line) !important;
+  border-radius:30px !important;
+  font-family:'Noto Sans TC',sans-serif !important;
+  font-size:13px !important;
+  line-height:normal !important;
+}
+header > form.detail-nav-search{
+  flex:0 0 190px !important;
+  width:190px !important;
+  height:38px !important;
+  min-height:38px !important;
+  padding:0 !important;
+  border:0 !important;
+}
+header > form.detail-nav-search input.search{
+  width:100% !important;
+  height:38px !important;
+  min-height:38px !important;
+  padding:0 15px !important;
+  border:1px solid var(--line) !important;
+  border-radius:30px !important;
+  font-family:'Noto Sans TC',sans-serif !important;
+  font-size:13px !important;
+  line-height:normal !important;
+}
+@media (max-width:600px){
+  header > input.search,
+  header > form.detail-nav-search{
+    flex-basis:150px !important;
+    width:150px !important;
+  }
+}
+@media (orientation:landscape) and (max-height:500px) and (max-width:1100px){
+  header > input.search,
+  header > form.detail-nav-search{
+    flex:0 1 clamp(76px,14vw,120px) !important;
+    width:clamp(76px,14vw,120px) !important;
+    height:30px !important;
+    min-height:30px !important;
+  }
+  header > input.search,
+  header > form.detail-nav-search input.search{
+    height:30px !important;
+    min-height:30px !important;
+    padding:5px 8px !important;
+    font-size:10px !important;
+  }
+}
