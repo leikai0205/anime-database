@@ -223,7 +223,7 @@ function getEpisodeSource(episode){
 }
 async function episodeFileExists(episode){return activeEpisodeList.includes(Number(episode));}
 function getAdjacentEpisode(episode,direction){const index=activeEpisodeList.indexOf(Number(episode));const nextIndex=index+direction;return index>=0&&nextIndex>=0&&nextIndex<activeEpisodeList.length?activeEpisodeList[nextIndex]:null;}
-function skipFailedEpisode(episode){if(activeEpisode!==episode)return;consecutiveEpisodeFailures++;const status=document.getElementById('episodePlayerStatus');if(consecutiveEpisodeFailures>=MAX_CONSECUTIVE_EPISODE_FAILURES){if(status)status.textContent='已連續 '+MAX_CONSECUTIVE_EPISODE_FAILURES+' 集找不到影片，已停止自動尋找。你可以手動選擇其他集數重新播放。';return;}const next=getAdjacentEpisode(episode,1);if(next!==null){if(status)status.textContent='第 '+episode+' 集無法載入（連續 '+consecutiveEpisodeFailures+'/'+MAX_CONSECUTIVE_EPISODE_FAILURES+' 集），正在嘗試第 '+next+' 集…';openEpisodePlayer(next,true);}else{if(status)status.textContent='後續沒有更多已上傳的集數。';}}
+function skipFailedEpisode(episode){if(activeEpisode!==episode)return;consecutiveEpisodeFailures++;const status=document.getElementById('episodePlayerStatus');if(consecutiveEpisodeFailures>=MAX_CONSECUTIVE_EPISODE_FAILURES){if(status)status.textContent='已連續 '+MAX_CONSECUTIVE_EPISODE_FAILURES+' 集找不到影片，已停止自動尋找。你可以手動選擇其他集數重新播放。';return;}const next=getAdjacentEpisode(episode,1);if(next!==null){if(status)status.textContent=getEpisodeLabel(episode)+'無法載入（連續 '+consecutiveEpisodeFailures+'/'+MAX_CONSECUTIVE_EPISODE_FAILURES+' 次），正在嘗試'+getEpisodeLabel(next)+'…';openEpisodePlayer(next,true);}else{if(status)status.textContent='後續沒有更多已上傳的集數。';}}
 function readVideoPositions(){try{const value=JSON.parse(localStorage.getItem(VIDEO_POSITION_KEY)||'{}');return value&&typeof value==='object'?value:{};}catch(error){return {};}}
 function saveVideoPosition(video){
   if(!activeAnimeId||!activeEpisode||!video||!Number.isFinite(video.currentTime)||video.currentTime<1)return;
@@ -528,7 +528,7 @@ function openEpisodePlayer(episode,autoPlay=true,askResume=false,requestMobileFu
     const nextEpisode=getAdjacentEpisode(activeEpisode,1);
 
     if(nextEpisode!==null){
-      status.textContent='即將自動播放第 '+nextEpisode+' 集…';
+      status.textContent='即將自動播放'+getEpisodeLabel(nextEpisode)+'…';
       openEpisodePlayer(nextEpisode,true);
     }else{
       status.textContent='已經是最後一集，沒有後續影片了。';
